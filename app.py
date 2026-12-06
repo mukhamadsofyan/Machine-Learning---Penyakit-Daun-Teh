@@ -337,7 +337,8 @@ div[role="radiogroup"] label:hover{ border-color:var(--jade); }
 .feat span,.cls span,.flow .f span,.member span,.tipc span{ color:var(--mute); font-size:.88rem; line-height:1.6; }
 .flow{ display:grid; grid-template-columns:repeat(4,1fr); gap:14px; counter-reset:s; }
 .flow .f{ position:relative; padding-top:30px; }
-.flow .f .num{ position:absolute; top:-18px; left:22px; width:38px; height:38px; border-radius:50%; display:grid; place-items:center; font-weight:800; color:#04120A;
+.flow .f{ text-align:center; }
+.flow .f .num{ position:absolute; top:-19px; left:50%; margin-left:-19px; width:38px; height:38px; border-radius:50%; display:grid; place-items:center; font-weight:800; color:#04120A;
   background:linear-gradient(140deg,#4ADE80,#16A34A); box-shadow:0 10px 22px -8px rgba(34,197,94,.7); }
 .cls{ border-top:3px solid var(--c); padding:20px 22px; }
 .tipc .n{ color:var(--jade); font-weight:800; font-size:1.5rem; margin-bottom:8px; }
