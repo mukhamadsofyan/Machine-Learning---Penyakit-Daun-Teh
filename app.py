@@ -473,6 +473,45 @@ div[role="radiogroup"] label:hover{ border-color:var(--jade); }
     .stApp :is(.grid3,.grid4,.flow) > :nth-child(3n){ animation-range:entry 24% cover 36%; }
   }
 }
+
+/* ---------- responsif ponsel */
+[data-testid="stMain"]{ overflow-x:hidden; }
+@media (max-width:760px){
+  .block-container,[data-testid="stMainBlockContainer"]{ padding:.7rem .8rem 2rem !important; }
+  [data-testid="stHeader"], [data-testid="stToolbar"], [data-testid="stDecoration"]{ display:none !important; }
+  [data-testid="stLayoutWrapper"]:has(> .st-key-navbar), [data-testid="stElementContainer"]:has(> .st-key-navbar), .st-key-navbar{ top:.4rem !important; }
+  /* kolom biasa menumpuk */
+  [data-testid="stHorizontalBlock"]{ flex-wrap:wrap !important; row-gap:.9rem; }
+  [data-testid="stColumn"]{ min-width:100% !important; flex:1 1 100% !important; }
+  /* navbar: logo ringkas + 4 menu sejajar */
+  .st-key-navbar{ padding:6px 8px; border-radius:16px; margin-bottom:14px; }
+  .st-key-navbar [data-testid="stHorizontalBlock"]{ flex-wrap:nowrap !important; gap:2px !important; row-gap:0; }
+  .st-key-navbar [data-testid="stColumn"]{ min-width:0 !important; flex:1 1 0 !important; }
+  .st-key-navbar [data-testid="stColumn"]:first-child{ flex:0 0 46px !important; }
+  .st-key-navbar .brand{ min-height:40px; }
+  .st-key-navbar button{ padding:.3rem .15rem !important; min-height:40px !important; border-radius:10px !important; }
+  .st-key-navbar button p, .stApp .st-key-navbar button p{ font-size:.74rem !important; }
+  /* hero */
+  .st-key-hero{ padding:26px 18px !important; border-radius:22px !important; margin-bottom:22px !important; }
+  .stApp .h1big{ font-size:2rem !important; line-height:1.1 !important; overflow-wrap:break-word; }
+  .lead{ font-size:.98rem; margin-bottom:22px; }
+  .mock{ min-height:0 !important; margin-top:8px !important; }
+  .fchip.a{ right:0 !important; } .fchip.b{ left:0 !important; }
+  /* judul seksi dan kartu */
+  .sec h2, .sec .h2{ font-size:1.55rem !important; }
+  .grid3,.grid4,.flow,.steps{ grid-template-columns:1fr !important; }
+  .kpi .v{ font-size:1.35rem; }
+  .stApp .feat,.stApp .cls,.stApp .flow .f,.stApp .member,.stApp .tipc{ animation:none !important; opacity:1 !important; transform:none !important; }
+  .stApp .feat:hover,.stApp .cls:hover,.stApp .flow .f:hover,.stApp .member:hover,.stApp .tipc:hover{ translate:none; }
+  /* footer */
+  .st-key-footer{ padding:30px 20px 18px !important; margin-top:50px; border-radius:24px; }
+  .st-key-footer [data-testid="stHorizontalBlock"]{ gap:1.4rem !important; }
+  .st-key-footer [data-testid="stColumn"]{ min-width:100% !important; }
+  .fbottom{ flex-direction:column; }
+  /* tab Analisis/Batch/Riwayat bisa digeser */
+  [role="tablist"]{ overflow-x:auto; scrollbar-width:none; }
+  iframe{ max-width:100% !important; }
+}
 </style>
 """
 st.markdown(CSS, unsafe_allow_html=True)
