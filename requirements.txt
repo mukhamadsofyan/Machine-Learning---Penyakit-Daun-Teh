@@ -1,0 +1,13 @@
+# Aplikasi
+streamlit>=1.40
+numpy>=1.24
+pandas>=2.0
+pillow>=10.0
+
+# Model (build CPU saja: jauh lebih kecil, cukup untuk deploy tanpa GPU)
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch>=2.2
+torchvision>=0.17
+
+# Unduh model dari Hugging Face
+huggingface_hub>=0.23

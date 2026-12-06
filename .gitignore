@@ -1,0 +1,31 @@
+# ---- model & hasil training: disimpan di Hugging Face, bukan GitHub
+deploy/
+deploy_v2/
+deploy_v3/
+deploy_hf/
+outputs/
+extracted_inputs/
+checkpoints/
+*.pth
+*.pt
+*.ckpt
+*.onnx
+
+# ---- dataset & arsip
+data/
+datasets/
+*.zip
+*.rar
+*.7z
+*.tar
+*.tar.gz
+
+# ---- lain-lain
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
+.streamlit/secrets.toml
+.DS_Store
