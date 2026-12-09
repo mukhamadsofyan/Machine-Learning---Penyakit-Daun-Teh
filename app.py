@@ -1,5 +1,5 @@
 """
-Teh Scope — klasifikasi kondisi daun teh (Streamlit). Satu file, tampilan situs web modern.
+Teh Scope — klasifikasi kondisi daun teh (Streamlit). Satu file, tampilan situs web resmi (header hijau, halaman putih).
 
 Struktur folder:
 
@@ -8,7 +8,7 @@ Struktur folder:
         app.py
         inference.py
         deploy_v3/                 (model.pth + model_config.json)
-        assets/hero.jpg            (OPSIONAL: foto latar hero; jpg/png/webp)
+        assets/hero.jpg            (OPSIONAL: mengganti ilustrasi beranda; jpg/png/webp)
         .streamlit/config.toml
 
 Jalankan:
@@ -17,7 +17,7 @@ Jalankan:
     cd Tubes-Tea/Ml-Tea
     streamlit run app.py
 
-Halaman: Beranda, Uji Coba (Analisis, Batch, Riwayat), Tentang (Hasil, Panduan, Model), Kontak.
+Halaman: Beranda, Tentang, Penyakit, Riset, Kontak, Deteksi Daun (Analisis, Batch, Riwayat).
 
 Sumber model (TEA_MODEL_SOURCE): auto (bawaan) | hf | local.
 Setelan dibaca dari variabel lingkungan atau st.secrets: TEA_HF_REPO, TEA_HF_SUBFOLDER, HF_TOKEN,
@@ -117,7 +117,8 @@ S = st.session_state
 COPYRIGHT_HOLDER = "Mukhamad Sofyan - Rizqullah Zuhayr Alfito Khan - Luqmanul Hakim / Universitas Muhammadiyah Malang"
 COPYRIGHT_NOTE = "Alat bantu penelitian; bukan pengganti penilaian ahli tanaman."
 TEAM = [("Mukhamad Sofyan", "MS"), ("Rizqullah Zuhayr Alfito Khan", "RZ"), ("Luqmanul Hakim", "LH")]
-PAGES = [("beranda", "Beranda"), ("uji", "Uji Coba"), ("tentang", "Tentang"), ("kontak", "Kontak")]
+PAGES = [("beranda", "Beranda"), ("tentang", "Tentang"), ("penyakit", "Penyakit"), ("riset", "Riset"), ("kontak", "Kontak")]
+FOOT_PAGES = PAGES[:1] + [("uji", "Deteksi Daun")] + PAGES[1:]
 LABELS = {
     "algal_spot": "Bercak alga", "brown_blight": "Hawar cokelat", "gray_blight": "Hawar abu-abu", "healthy": "Sehat",
     "helopeltis": "Serangan Helopeltis", "red_spot": "Bercak merah", "non_tea": "Bukan daun teh",
@@ -125,11 +126,11 @@ LABELS = {
 CLASS_COLOR = {"algal_spot": "#6FA8DC", "brown_blight": "#C98B4B", "gray_blight": "#9AA7A0", "healthy": "#22C55E",
                "helopeltis": "#B58CE0", "red_spot": "#F0634F", "non_tea": "#7A8A82"}
 
-ACC, GOLD, INK, MUTE = "#22C55E", "#F5C451", "#F3F7F4", "#9DB0A4"
+ACC, GOLD, INK, MUTE = "#0F7F3E", "#C98A0B", "#14231A", "#5C6B62"
 STATUS = {
-    "accepted": {"color": "#22C55E", "mark": "✓", "title": "Prediksi diterima", "text": "Keyakinan model di atas ambang. Tetap periksa langsung di kebun."},
-    "uncertain": {"color": "#F5B342", "mark": "?", "title": "Belum yakin", "text": "Keyakinan di bawah ambang. Foto ulang lebih dekat dengan cahaya merata."},
-    "rejected_non_tea": {"color": "#F0634F", "mark": "✕", "title": "Ditolak", "text": "Citra diprediksi bukan daun teh. Pastikan daun memenuhi bingkai."},
+    "accepted": {"color": "#0F7F3E", "mark": "✓", "title": "Prediksi diterima", "text": "Keyakinan model di atas ambang. Tetap periksa langsung di kebun."},
+    "uncertain": {"color": "#A86A00", "mark": "?", "title": "Belum yakin", "text": "Keyakinan di bawah ambang. Foto ulang lebih dekat dengan cahaya merata."},
+    "rejected_non_tea": {"color": "#C6361F", "mark": "✕", "title": "Ditolak", "text": "Citra diprediksi bukan daun teh. Pastikan daun memenuhi bingkai."},
 }
 
 KNOWLEDGE = {
@@ -200,345 +201,266 @@ def icon(name: str) -> str:
 
 CSS = """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-:root{ --bg:#0B2418; --panel:rgba(255,255,255,.06); --panel2:rgba(255,255,255,.09);
-  --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.15);
-  --ink:#F3F7F4; --mute:#9DB0A4; --jade:#22C55E; --jade2:#16A34A; --mint:#86EFAC; --gold:#F5C451; --warn:#F5B342; --bad:#F0634F;
-  --r-lg:24px; --r-md:16px; --r-sm:11px; }
-
-/* ---------- dasar */
-.stApp, .stApp *:not([data-testid="stIconMaterial"]):not(.material-icons):not(svg *){ font-family:'Plus Jakarta Sans', system-ui, sans-serif; }
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap');
+:root{ --green:#0F7F3E; --green2:#0B6531; --soft:#F2F8F4; --line:#E4ECE7; --ink:#14231A; --mute:#5C6B62; --gold:#C98A0B; --warn:#D98E04; --bad:#D9432F; }
+.stApp, .stApp *:not([data-testid="stIconMaterial"]):not(.material-icons):not(svg *){ font-family:'Nunito', system-ui, sans-serif; }
 [data-testid="stIconMaterial"], .material-icons, .material-symbols-rounded{ font-family:'Material Symbols Rounded' !important; letter-spacing:normal !important; }
-.stApp svg text{ font-family:'Plus Jakarta Sans', sans-serif; }
-.stApp h1,.stApp h2,.stApp h3,.stApp h4{ color:var(--ink); letter-spacing:-.02em; font-weight:700; }
+.stApp svg text{ font-family:'Nunito', sans-serif; }
+.stApp{ background:#FFFFFF; color:var(--ink); }
+.stApp h1,.stApp h2,.stApp h3,.stApp h4{ color:var(--ink); font-weight:800; letter-spacing:-.015em; }
 h4{ font-size:1.25rem !important; }
-.stApp{ color:var(--ink); background:
-  radial-gradient(900px 520px at 85% -8%, rgba(34,197,94,.16), transparent 62%),
-  radial-gradient(800px 600px at -5% 35%, rgba(132,204,22,.13), transparent 60%), radial-gradient(900px 700px at 60% 110%, rgba(16,185,129,.18), transparent 60%), linear-gradient(180deg,#0E2E1E,#0B2418 50%,#0F2F1F); background-attachment:fixed; }
-.block-container,[data-testid="stMainBlockContainer"]{ max-width:1240px !important; margin:0 auto; padding:1rem clamp(1rem,3vw,2rem) 3rem !important; }
-footer,#MainMenu,[data-testid="stToolbar"],[data-testid="stDecoration"],[data-testid="stSidebar"],[data-testid="stSidebarCollapsedControl"]{ display:none !important; }
-header[data-testid="stHeader"]{ background:transparent; height:0; }
-[data-testid="stColumn"]{ min-width:0; }
-.stApp [data-testid="stMarkdownContainer"] p{ line-height:1.65; margin-bottom:.4rem; }
-::selection{ background:var(--jade); color:#04120A; }
-::-webkit-scrollbar{ width:10px; height:10px; } ::-webkit-scrollbar-thumb{ background:rgba(255,255,255,.14); border-radius:99px; }
-:focus-visible{ outline:2px solid var(--jade) !important; outline-offset:2px; }
-hr{ border-color:var(--line) !important; }
-.small{ font-size:.85rem; color:var(--mute); }
-
-/* ---------- navbar */
-[data-testid="stLayoutWrapper"]:has(> .st-key-navbar), [data-testid="stElementContainer"]:has(> .st-key-navbar), .st-key-navbar{ position:sticky; top:.6rem; z-index:1000; }
+.block-container,[data-testid="stMainBlockContainer"]{ max-width:1200px !important; margin:0 auto; padding:0 1.5rem 0 !important; }
+[data-testid="stMain"]{ overflow-x:hidden; }
 [data-testid="stMainBlockContainer"], [data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"]{ overflow:visible !important; }
-.st-key-navbar{ padding:8px 12px 8px 18px; border:1px solid var(--line2); border-radius:18px; margin-bottom:22px;
-  background:rgba(12,40,26,.82); backdrop-filter:blur(16px); box-shadow:0 24px 60px -34px #000; }
-.st-key-navbar [data-testid="stHorizontalBlock"]{ flex-wrap:nowrap !important; align-items:center; gap:.2rem; }
-.st-key-navbar [data-testid="stColumn"]{ min-width:0 !important; display:flex; flex-direction:column; justify-content:center; }
-.st-key-navbar [data-testid="stMarkdown"], .st-key-navbar [data-testid="stMarkdownContainer"], .st-key-navbar [data-testid="stElementContainer"]{ margin:0 !important; }
-.st-key-navbar .brand{ margin:0; min-height:44px; }
-.st-key-navbar button{ background:transparent !important; border:0 !important; box-shadow:none !important; color:var(--mute) !important;
-  font-weight:600; padding:.4rem .9rem; border-radius:10px; min-height:44px; display:flex; align-items:center; justify-content:center; }
-.st-key-navbar button p{ color:inherit !important; font-size:.92rem; white-space:nowrap; }
-.st-key-navbar button:hover{ color:var(--ink) !important; background:rgba(255,255,255,.06) !important; }
-[class*="st-key-nav-on-"] button{ color:var(--jade) !important; background:rgba(34,197,94,.13) !important; }
-.brand{ display:flex; align-items:center; gap:10px; }
-.brand .logo{ width:34px; height:34px; border-radius:10px; display:grid; place-items:center; font-size:17px; color:#04120A;
-  background:#FFFFFF; box-shadow:0 8px 22px -8px rgba(255,255,255,.35); }
-.brand .nm{ font-size:1.2rem; font-weight:800; letter-spacing:-.02em; color:var(--ink); white-space:nowrap; }
-.brand .nm b{ color:var(--jade); font-weight:800; }
-@media (max-width:700px){ .brand .nm{ display:none; } .st-key-navbar button{ padding:.35rem .5rem; } }
+footer,#MainMenu,header[data-testid="stHeader"],[data-testid="stToolbar"],[data-testid="stDecoration"],[data-testid="stSidebar"],[data-testid="stSidebarCollapsedControl"]{ display:none !important; }
+[data-testid="stElementContainer"]:has(style){ display:none; }
+[data-testid="stColumn"]{ min-width:0; }
+.small{ font-size:.9rem; color:var(--mute); }
+:focus-visible{ outline:2px solid var(--gold) !important; outline-offset:2px; }
 
-/* ---------- tombol & input */
-div.stButton > button, div.stDownloadButton > button, div.stLinkButton > a{ border-radius:999px; font-weight:700; border:1px solid var(--line2);
-  background:var(--panel2); color:var(--ink); padding:.6rem 1.4rem; transition:all .18s ease; }
-div.stButton > button:hover, div.stDownloadButton > button:hover, div.stLinkButton > a:hover{ border-color:var(--jade); color:var(--mint); }
-div.stButton > button[kind="primary"], div.stFormSubmitButton > button[kind="primary"], div.stFormSubmitButton > button{ background:linear-gradient(140deg,#34D673,#16A34A); border:0; color:#04120A;
-  box-shadow:0 14px 30px -12px rgba(34,197,94,.75); }
-div.stButton > button[kind="primary"]:hover{ color:#04120A; filter:brightness(1.08); transform:translateY(-1px); }
-div.stButton > button[kind="primary"] p{ color:#04120A !important; }
-div.stDownloadButton > button{ background:rgba(34,197,94,.1); border-color:rgba(34,197,94,.35); }
-[data-testid="stFileUploaderDropzone"]{ border-radius:var(--r-lg); border:1.5px dashed rgba(34,197,94,.55); padding:34px; transition:all .25s;
-  background:radial-gradient(500px 160px at 50% 0%,rgba(34,197,94,.12),transparent 70%),rgba(34,197,94,.03); }
-[data-testid="stFileUploaderDropzone"]:hover{ border-color:var(--jade); background:radial-gradient(500px 160px at 50% 0%,rgba(34,197,94,.2),transparent 70%),rgba(34,197,94,.06); }
-[data-testid="stExpander"]{ border:1px solid var(--line) !important; border-radius:var(--r-md) !important; overflow:hidden; background:var(--panel); }
-[data-testid="stExpander"] summary{ font-weight:600; }
-[data-testid="stImage"] img{ border-radius:18px; border:1px solid var(--line); box-shadow:0 24px 50px -30px #000; }
-[data-testid="stDataFrame"]{ border:1px solid var(--line); border-radius:14px; overflow:hidden; }
-[data-baseweb="select"] > div,[data-baseweb="input"] > div,[data-baseweb="textarea"]{ background:rgba(255,255,255,.04) !important; border-radius:var(--r-sm) !important; border-color:var(--line2) !important; }
-[data-baseweb="slider"] [role="slider"]{ background:var(--jade) !important; box-shadow:0 0 0 5px rgba(34,197,94,.22); }
-div[role="radiogroup"] label{ background:var(--panel); border:1px solid var(--line); border-radius:999px; padding:4px 16px; }
-div[role="radiogroup"] label:hover{ border-color:var(--jade); }
-[data-testid="stCaptionContainer"]{ color:var(--mute); }
+/* ===== HEADER (satu-satunya bagian hijau) */
+[data-testid="stLayoutWrapper"]:has(> .st-key-navbar), .st-key-navbar{ position:sticky; top:0; z-index:1000; }
+.st-key-navbar{ width:100vw !important; max-width:100vw !important; margin-left:calc(50% - 50vw); background:var(--green);
+  padding:12px max(20px, calc(50vw - 640px)); box-shadow:0 2px 14px rgba(11,60,30,.18); }
+.st-key-navbar [data-testid="stHorizontalBlock"]{ flex-wrap:nowrap !important; align-items:center; gap:.25rem; }
+.st-key-navbar [data-testid="stElementContainer"], .st-key-navbar [data-testid="stMarkdownContainer"]{ margin:0 !important; }
+.st-key-navbar button{ background:transparent !important; border:0 !important; border-radius:8px !important; box-shadow:none !important; min-height:44px; padding:.35rem .7rem !important; }
+.stApp .st-key-navbar button p{ color:#fff !important; font-weight:800; font-size:1rem; white-space:nowrap; margin:0; }
+.st-key-navbar button:hover{ background:rgba(255,255,255,.14) !important; }
+[class*="st-key-nav-on-"] button{ box-shadow:inset 0 -3px 0 #fff !important; border-radius:8px 8px 2px 2px !important; }
+.st-key-navcta button{ background:#fff !important; border-radius:999px !important; }
+.stApp .st-key-navcta button p{ color:var(--green) !important; }
+.st-key-navcta button:hover{ background:#E6F4EB !important; }
+.logo-w{ display:flex; align-items:center; gap:10px; color:#fff; }
+.logo-w svg{ width:34px; height:34px; flex:none; }
+.logo-w b{ display:block; font-size:1.55rem; font-weight:900; line-height:1; letter-spacing:-.02em; }
+.logo-w small{ display:block; font-size:.54rem; letter-spacing:.2em; font-weight:700; margin-top:4px; }
 
-/* ---------- sub-tab: pil */
-.stTabs [role="tablist"]{ display:flex; gap:4px; padding:5px; width:fit-content; max-width:100%; background:var(--panel) !important;
-  border:1px solid var(--line2) !important; border-radius:999px; overflow-x:auto; scrollbar-width:none; }
-.stTabs [role="tablist"]::-webkit-scrollbar{ display:none; }
-.stTabs [data-baseweb="tab-list"] > :not([role="tab"]){ display:none !important; }
-.stTabs [data-baseweb="tab-highlight"],.stTabs [data-baseweb="tab-border"],.stTabs .react-aria-SelectionIndicator{ display:none !important; }
-.stTabs [role="tab"]{ height:40px; padding:0 22px; margin:0; border-radius:999px; background:transparent !important; border:0 !important; transition:background .2s; }
-.stTabs [role="tab"] p{ color:var(--mute) !important; font-weight:700; font-size:.92rem; margin:0; }
-.stTabs [role="tab"]:hover{ background:rgba(255,255,255,.06) !important; }
-.stTabs [role="tab"][aria-selected="true"]{ background:var(--jade) !important; }
-.stTabs [role="tab"][aria-selected="true"] p{ color:#04120A !important; }
-.stTabs [data-baseweb="tab-panel"]{ padding-top:22px; }
+/* ===== beranda */
+.welcome{ text-align:center; padding:52px 0 0; position:relative; z-index:2; }
+.welcome .hi{ font-size:clamp(1.3rem,2.4vw,2.1rem); font-weight:800; }
+.welcome .mark{ display:block; width:min(88vw,520px); margin:2px auto 0; }
+.welcome p{ color:var(--mute); font-size:1.08rem; max-width:620px; margin:10px auto 18px !important; line-height:1.7; }
+.st-key-herocta{ position:relative; z-index:2; max-width:460px; margin:0 auto; }
+.art{ width:100vw; margin-left:calc(50% - 50vw); margin-top:-10px; line-height:0; border-bottom:1px solid var(--line); }
+.art img{ display:block; width:100%; height:auto; }
 
-/* ---------- hero */
-.st-key-hero{ position:relative; overflow:hidden; border-radius:32px; padding:60px 56px; margin-bottom:34px; border:1px solid var(--line2);
-  background:radial-gradient(620px 340px at 90% 0%,rgba(34,197,94,.30),transparent 65%),
-  radial-gradient(420px 260px at 0% 100%,rgba(34,197,94,.10),transparent 70%), linear-gradient(120deg,#0C2A1B 0%,#12402A 60%,#1B5436 100%);
-  box-shadow:0 40px 90px -50px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.07); }
-.st-key-hero > *{ position:relative; z-index:1; }
-.pill{ display:inline-flex; gap:8px; align-items:center; border:1px solid rgba(34,197,94,.4); background:rgba(34,197,94,.1); color:var(--mint);
-  border-radius:999px; padding:6px 14px; font-size:.72rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
-.pill i{ width:7px; height:7px; border-radius:50%; background:var(--jade); box-shadow:0 0 10px var(--jade); }
-.h1big{ font-size:clamp(2.3rem,4.8vw,3.9rem); line-height:1.06; font-weight:800; margin:20px 0 16px; letter-spacing:-.035em; }
-.h1big em{ font-style:normal; color:var(--jade); }
-.lead{ color:#B5C6BC; max-width:540px; line-height:1.7; font-size:1.05rem; margin-bottom:30px; }
-.hero-stats{ display:flex; gap:34px; margin-top:26px; flex-wrap:wrap; }
-.hero-stats b{ font-size:1.7rem; font-weight:800; display:block; line-height:1.1; }
-.hero-stats span{ font-size:.78rem; color:var(--mute); }
+/* ===== tombol & input */
+div.stButton > button, div.stDownloadButton > button, div.stLinkButton > a, div.stFormSubmitButton > button{ border-radius:999px; border:1.5px solid var(--green); background:#fff; color:var(--green); font-weight:800; padding:.6rem 1.4rem; }
+div.stButton > button p, div.stDownloadButton > button p{ color:inherit !important; font-weight:800; }
+div.stButton > button:hover, div.stDownloadButton > button:hover{ background:var(--soft); color:var(--green2); border-color:var(--green2); }
+div.stButton > button[kind="primary"], div.stFormSubmitButton > button{ background:var(--green); color:#fff; }
+div.stButton > button[kind="primary"]:hover, div.stFormSubmitButton > button:hover{ background:var(--green2); color:#fff; }
+div.stButton > button:disabled{ opacity:.45; }
+div.stFormSubmitButton > button p{ color:#fff !important; }
+[data-testid="stFileUploaderDropzone"]{ background:var(--soft); border:1.5px dashed var(--green); border-radius:18px; padding:28px; }
+[data-testid="stExpander"]{ border:1px solid var(--line) !important; border-radius:14px !important; background:#fff; }
+[data-testid="stImage"] img{ border-radius:16px; border:1px solid var(--line); }
+[data-testid="stForm"]{ border:1px solid var(--line); border-radius:20px; padding:24px; box-shadow:0 12px 32px -22px rgba(20,60,35,.35); }
+.stTabs [role="tab"] p{ font-weight:800; }
 
-.mock{ position:relative; min-height:380px; display:grid; place-items:center; }
-.mock-card{ width:min(100%,340px); border-radius:24px; padding:14px; border:1px solid var(--line2);
-  background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03)); backdrop-filter:blur(10px); box-shadow:0 40px 80px -30px #000; }
-.mock-img{ position:relative; aspect-ratio:4/3; border-radius:16px; overflow:hidden; color:#3FBF72;
-  background:radial-gradient(circle at 40% 40%,#14442B,#08180F 75%); display:grid; place-items:center; }
-.mock-img svg{ width:78%; opacity:.9; }
-.mock-img .heat{ position:absolute; left:34%; top:26%; width:46%; height:50%; border-radius:50%; mix-blend-mode:screen;
-  background:radial-gradient(circle,rgba(255,80,40,.85),rgba(255,200,40,.45) 45%,transparent 70%); filter:blur(4px); }
-.mock-lbl{ display:flex; justify-content:space-between; align-items:baseline; margin:14px 4px 6px; }
-.mock-lbl b{ font-size:1.15rem; font-weight:800; } .mock-lbl span{ color:var(--jade); font-weight:800; }
-.mock-bar{ height:8px; border-radius:99px; background:rgba(255,255,255,.08); overflow:hidden; margin:0 4px 6px; }
-.mock-bar i{ display:block; height:100%; width:94%; border-radius:99px; background:linear-gradient(90deg,#16A34A,#4ADE80); }
-.mock-sub{ color:var(--mute); font-size:.76rem; margin:0 4px 4px; }
-.fchip{ position:absolute; padding:8px 14px; border-radius:999px; font-size:.78rem; font-weight:700; border:1px solid var(--line2);
-  background:rgba(8,18,12,.85); backdrop-filter:blur(10px); box-shadow:0 14px 30px -14px #000; white-space:nowrap; }
-.fchip.a{ top:12px; right:-6px; color:var(--mint); } .fchip.b{ bottom:52px; left:-14px; } .fchip.c{ bottom:-4px; right:14px; color:var(--gold); }
-@media (prefers-reduced-motion:no-preference){
-  .fchip.a{ animation:fl 5s ease-in-out infinite; } .fchip.b{ animation:fl 6s ease-in-out -2s infinite; } .fchip.c{ animation:fl 5.5s ease-in-out -1s infinite; }
-  @keyframes fl{ 0%,100%{ transform:translateY(0) } 50%{ transform:translateY(-8px) } }
-}
-@media (max-width:900px){ .st-key-hero{ padding:32px 22px; border-radius:24px; } .mock{ min-height:340px; margin-top:20px; } .fchip.a{ right:0; } .fchip.b{ left:0; } }
-
-/* ---------- section */
-.sec{ text-align:center; max-width:680px; margin:54px auto 26px; }
-.sec .pill{ margin-bottom:12px; }
-.sec h2{ font-size:clamp(1.7rem,3vw,2.4rem); font-weight:800; margin:0 0 10px; letter-spacing:-.03em; }
-.sec p{ color:var(--mute); line-height:1.7; margin:0; }
+/* ===== bagian & kartu */
+.pill{ display:inline-block; color:var(--green); font-size:.8rem; font-weight:900; letter-spacing:.12em; text-transform:uppercase; }
+.sec{ text-align:center; max-width:700px; margin:68px auto 30px; }
+.sec h2{ font-size:clamp(1.6rem,3vw,2.3rem); margin:4px 0 8px; padding:0; }
+.sec p{ color:var(--mute); margin:0; }
 .sec.left{ text-align:left; margin-left:0; }
-.grid3{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
-.grid4{ display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
-.feat,.cls,.flow .f,.member,.tipc{ border:1px solid var(--line); border-radius:var(--r-lg); padding:24px; transition:transform .2s,border-color .2s;
-  background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.015)); }
-.feat:hover,.cls:hover{ transform:translateY(-3px); border-color:rgba(34,197,94,.45); }
-.ico{ width:46px; height:46px; border-radius:14px; display:grid; place-items:center; color:var(--jade); background:rgba(34,197,94,.12); border:1px solid rgba(34,197,94,.25); margin-bottom:16px; }
-.ico svg{ width:22px; height:22px; }
-.feat b,.cls b,.flow .f b,.member b,.tipc b{ display:block; font-size:1.02rem; font-weight:700; margin-bottom:6px; }
-.feat span,.cls span,.flow .f span,.member span,.tipc span{ color:var(--mute); font-size:.88rem; line-height:1.6; }
-.flow{ display:grid; grid-template-columns:repeat(4,1fr); gap:14px; counter-reset:s; }
-.flow .f{ position:relative; padding-top:30px; }
+.pagehead{ text-align:center; padding:44px 0 30px; } .pagehead h1{ font-size:clamp(1.8rem,3.6vw,2.7rem); margin:4px 0 6px; padding:0; }
+.pagehead p{ color:var(--mute); max-width:660px; margin:0 auto !important; }
+.grid3{ display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+.grid4,.flow{ display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
+.feat,.cls,.flow .f,.member,.tipc,.kpi,.step,.viz,.card{ background:#fff; border:1px solid var(--line); border-radius:18px; padding:22px; box-shadow:0 12px 32px -22px rgba(20,60,35,.35); }
+.feat,.cls{ transition:transform .2s, box-shadow .2s; } .feat:hover,.cls:hover{ transform:translateY(-4px); box-shadow:0 20px 36px -20px rgba(20,60,35,.4); }
+.cls{ border-top:5px solid var(--c); }
+.feat b,.cls b,.flow .f b,.member b,.tipc b{ display:block; font-size:1.08rem; font-weight:800; margin-bottom:5px; }
+.feat span,.cls span,.flow .f span,.member span,.tipc span{ color:var(--mute); font-size:.93rem; line-height:1.6; }
+.ico{ width:48px; height:48px; border-radius:14px; display:grid; place-items:center; color:var(--green); background:var(--soft); margin-bottom:14px; }
+.ico svg{ width:24px; height:24px; }
 .flow .f{ text-align:center; }
-.flow .f .num{ position:absolute; top:-19px; left:50%; margin-left:-19px; width:38px; height:38px; border-radius:50%; display:grid; place-items:center; font-weight:800; color:#04120A;
-  background:linear-gradient(140deg,#4ADE80,#16A34A); box-shadow:0 10px 22px -8px rgba(34,197,94,.7); }
-.cls{ border-top:3px solid var(--c); padding:20px 22px; }
-.tipc .n{ color:var(--jade); font-weight:800; font-size:1.5rem; margin-bottom:8px; }
-.member{ text-align:center; }
-.member .av{ width:60px; height:60px; border-radius:50%; margin:0 auto 12px; display:grid; place-items:center; color:#04120A; font-weight:800; font-size:1.2rem;
-  background:linear-gradient(140deg,#4ADE80,#16A34A); }
-.st-key-ctaband{ border-radius:28px; padding:38px 44px; margin-top:54px; border:1px solid rgba(34,197,94,.35);
-  background:radial-gradient(500px 220px at 100% 0%,rgba(34,197,94,.28),transparent 70%),linear-gradient(135deg,#0C2A1A,#07140D); }
-.st-key-ctaband h3{ font-size:1.7rem; font-weight:800; margin:0 0 6px; } .st-key-ctaband p{ color:#B5C6BC; margin:0; }
-@media (max-width:900px){ .grid3,.grid4,.flow{ grid-template-columns:1fr; } .flow .f{ margin-top:14px; } .st-key-ctaband{ padding:26px 22px; } }
-@media (min-width:901px) and (max-width:1100px){ .grid4,.flow{ grid-template-columns:repeat(2,1fr); } }
+.flow .f .num,.member .av{ width:44px; height:44px; border-radius:50%; margin:0 auto 12px; display:grid; place-items:center; background:var(--green); color:#fff; font-weight:900; }
+.member{ text-align:center; } .member .av{ width:62px; height:62px; font-size:1.15rem; }
+.tipc .n{ color:var(--green); font-weight:900; font-size:1.6rem; }
+.st-key-ctaband{ border:1px solid var(--line); border-radius:22px; padding:32px 38px; margin-top:68px; box-shadow:0 12px 32px -22px rgba(20,60,35,.35); }
+.st-key-ctaband h3{ margin:0 0 4px; padding:0; } .st-key-ctaband p{ color:var(--mute); margin:0; }
+.st-key-studio{ border:1px solid var(--line); border-radius:22px; padding:30px; box-shadow:0 18px 40px -28px rgba(20,60,35,.4); }
+.studio-h{ font-size:clamp(1.4rem,2.4vw,1.9rem); font-weight:900; }
+.tiplist .t{ display:flex; gap:14px; padding:11px 0; border-bottom:1px solid var(--line); } .tiplist .t i{ font-style:normal; font-weight:900; color:var(--green); } .tiplist .t span{ color:var(--mute); font-size:.92rem; }
 
-.pagehead{ padding:8px 0 22px; } .pagehead h1{ font-size:clamp(1.9rem,3.6vw,2.8rem); font-weight:800; margin:12px 0 8px; letter-spacing:-.03em; }
-.pagehead p{ color:var(--mute); max-width:640px; line-height:1.7; margin:0; }
-
-/* ---------- komponen hasil */
-.card{ border:1px solid var(--line); border-radius:var(--r-lg); padding:22px 24px; box-shadow:0 18px 40px -30px #000;
-  background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.015)); }
+/* ===== hasil analisis */
 .card h4{ margin:0 0 8px !important; }
-.card.empty{ text-align:center; padding:46px 24px; border:1px dashed var(--line2); background:radial-gradient(500px 200px at 50% 0%,rgba(34,197,94,.09),transparent 70%),var(--panel); }
-.card.empty .ic{ width:60px; margin:0 auto 14px; color:var(--jade); opacity:.85; }
-.card.empty p{ color:var(--mute); max-width:520px; margin:6px auto 0; line-height:1.6; }
-.kpi{ min-width:0; border:1px solid var(--line); border-radius:var(--r-md); padding:18px 20px; height:100%; position:relative; overflow:hidden;
-  background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.015)); }
-.kpi::before{ content:""; position:absolute; left:0; top:16px; bottom:16px; width:3px; border-radius:3px; background:var(--jade); }
-.kpi .v{ font-size:clamp(1.25rem,2.1vw,1.75rem); font-weight:800; line-height:1.15; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; letter-spacing:-.02em; }
-.kpi .l{ font-size:.78rem; color:var(--mute); margin-top:6px; line-height:1.4; }
-.section-h{ margin:22px 0 10px; } .eyebrow{ font-size:.74rem; letter-spacing:.14em; text-transform:uppercase; color:var(--jade); font-weight:700; margin-bottom:2px; }
-.verdict{ display:flex; gap:24px; align-items:center; justify-content:space-between; border-radius:var(--r-lg); padding:28px 34px; border:1px solid var(--line2);
-  margin:6px 0 16px; flex-wrap:wrap; box-shadow:0 30px 60px -40px #000; }
-.verdict .left{ display:flex; gap:20px; align-items:center; }
-.verdict .mark{ width:56px; height:56px; border-radius:50%; display:grid; place-items:center; color:#04120A; font-weight:800; font-size:1.5rem; flex:none;
-  box-shadow:0 0 0 7px rgba(255,255,255,.04), 0 14px 34px -8px currentColor; }
-.verdict .k{ font-size:.82rem; letter-spacing:.04em; font-weight:700; text-transform:uppercase; }
-.verdict .t{ font-weight:800; font-size:2.1rem; line-height:1.1; margin-top:2px; letter-spacing:-.03em; }
-.verdict .s{ color:#B5C6BC; max-width:480px; margin-top:6px; line-height:1.5; }
-.verdict svg{ width:200px; height:auto; display:block; }
+.card.empty{ text-align:center; padding:44px 24px; border-style:dashed; } .card.empty .ic{ width:60px; margin:0 auto 12px; color:var(--green); } .card.empty p{ color:var(--mute); }
+.kpi{ border-left:4px solid var(--green); height:100%; padding:16px 18px; }
+.kpi .v{ font-size:clamp(1.2rem,2vw,1.7rem); font-weight:900; overflow-wrap:anywhere; } .kpi .l{ font-size:.8rem; color:var(--mute); }
+.section-h{ margin:22px 0 10px; } .eyebrow{ font-size:.75rem; letter-spacing:.13em; text-transform:uppercase; color:var(--green); font-weight:900; }
+.verdict{ display:flex; gap:24px; align-items:center; justify-content:space-between; flex-wrap:wrap; border:1.5px solid; border-radius:20px; padding:24px 30px; margin:22px 0 16px; }
+.verdict .left{ display:flex; gap:18px; align-items:center; }
+.verdict .mark{ width:54px; height:54px; border-radius:50%; display:grid; place-items:center; font-weight:900; font-size:1.5rem; flex:none; }
+.verdict .k{ font-size:.82rem; font-weight:900; text-transform:uppercase; } .verdict .t{ font-weight:900; font-size:2rem; line-height:1.15; } .verdict .s{ color:var(--mute); max-width:480px; }
+.verdict svg{ width:200px; height:auto; }
 .bars{ display:flex; flex-direction:column; gap:12px; }
-.bar .row{ display:flex; justify-content:space-between; font-size:.92rem; color:var(--mute); } .bar .row .p{ font-variant-numeric:tabular-nums; }
-.bar .track{ position:relative; height:10px; border-radius:99px; background:rgba(255,255,255,.07); margin-top:6px; }
-.bar .fill{ height:100%; border-radius:99px; background:rgba(255,255,255,.28); }
-.bar.top .fill{ background:linear-gradient(90deg,#16A34A,#4ADE80); box-shadow:0 0 16px rgba(34,197,94,.5); }
-.bar.top .row{ color:var(--ink); font-weight:700; }
-.bars .thr{ position:absolute; top:-4px; bottom:-4px; width:2px; background:var(--gold); border-radius:2px; box-shadow:0 0 8px var(--gold); }
-.note{ display:flex; gap:12px; align-items:flex-start; padding:11px 14px; border-radius:var(--r-sm); font-size:.9rem; margin-bottom:8px;
-  border:1px solid var(--line); background:var(--panel); color:#CBD7D0; line-height:1.45; }
+.bar .row{ display:flex; justify-content:space-between; font-size:.92rem; color:var(--mute); }
+.bar .track{ position:relative; height:10px; border-radius:99px; background:#EDF2EF; margin-top:5px; }
+.bar .fill{ height:100%; border-radius:99px; background:#B9CCC0; } .bar.top .fill{ background:var(--green); } .bar.top .row{ color:var(--ink); font-weight:800; }
+.bars .thr{ position:absolute; top:-4px; bottom:-4px; width:2px; background:var(--gold); }
+.note{ display:flex; gap:12px; padding:11px 14px; border-radius:11px; font-size:.92rem; margin-bottom:8px; border:1px solid var(--line); background:#fff; }
 .note .d{ width:8px; height:8px; border-radius:50%; margin-top:7px; flex:none; }
-.note.ok .d{ background:var(--jade); box-shadow:0 0 8px var(--jade); } .note.warn .d{ background:var(--warn); box-shadow:0 0 8px var(--warn); }
-.note.bad .d{ background:var(--bad); box-shadow:0 0 8px var(--bad); }
-.legend{ margin-top:10px; font-size:.78rem; color:var(--mute); display:flex; align-items:center; gap:8px; } .legend i{ width:14px; height:2px; background:var(--gold); display:inline-block; }
-.viz{ border:1px solid var(--line); background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.015)); border-radius:var(--r-lg); padding:20px 22px; height:100%; }
-@media (min-width:1100px){ .viz{ min-height:404px; } }
-.viz-title{ font-size:1.05rem; font-weight:700; margin:0 0 2px; } .viz-sub{ font-size:.8rem; color:var(--mute); margin-bottom:10px; line-height:1.4; }
+.note.ok .d{ background:var(--green); } .note.warn .d{ background:var(--warn); } .note.bad .d{ background:var(--bad); }
+.legend{ margin-top:10px; font-size:.78rem; color:var(--mute); display:flex; align-items:center; gap:8px; } .legend i{ width:14px; height:2px; background:var(--gold); }
+.viz{ height:100%; } .viz-title{ font-size:1.05rem; font-weight:800; } .viz-sub{ font-size:.82rem; color:var(--mute); margin-bottom:10px; }
 .viz svg{ width:100%; height:auto; display:block; max-height:300px; }
 .fgrid{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
-.fgrid div{ height:92px; border-radius:10px; display:flex; flex-direction:column; align-items:center; justify-content:center; border:1px solid var(--line); font-size:1.1rem; font-weight:700; }
-.fgrid div small{ font-size:.62rem; color:var(--mute); font-weight:500; }
-.meter{ margin-top:14px; } .meter .row{ display:flex; justify-content:space-between; font-size:.82rem; color:#CBD7D0; } .meter .row b{ color:var(--ink); }
-.meter .bar{ height:7px; border-radius:7px; background:rgba(255,255,255,.07); margin-top:7px; overflow:hidden; }
-.meter .bar i{ display:block; height:100%; border-radius:7px; background:linear-gradient(90deg,#16A34A,#F5C451); }
-.steps{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:16px; }
-.step{ border:1px solid var(--line); background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.015)); border-radius:var(--r-lg); padding:20px 22px; }
-.step .n{ color:var(--jade); font-size:1.7rem; font-weight:800; line-height:1; } .step b{ display:block; margin:10px 0 4px; } .step span{ font-size:.85rem; color:var(--mute); line-height:1.5; }
-@media (max-width:760px){ .steps{ grid-template-columns:1fr; } .verdict{ padding:22px; } .verdict .t{ font-size:1.5rem; } .verdict svg{ width:150px; } }
-.legend-dots{ display:flex; flex-wrap:wrap; gap:6px 14px; margin-top:12px; font-size:.82rem; color:var(--mute); }
-.legend-dots i{ display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px; }
-.rt{ width:100%; border-collapse:collapse; font-size:.92rem; } .rt th{ text-align:left; color:var(--jade); font-weight:700; padding:.65rem .7rem; border-bottom:1px solid var(--line2); }
-.rt td{ padding:.7rem; border-bottom:1px solid var(--line); color:#CBD7D0; vertical-align:top; line-height:1.45; }
-.tg{ border-radius:999px; padding:.15rem .7rem; font-size:.78rem; font-weight:700; white-space:nowrap; }
-.tg.ok{ background:rgba(34,197,94,.16); color:#7FE3A8; } .tg.no{ background:rgba(245,179,66,.16); color:#F5C97A; }
-@media (prefers-reduced-motion:no-preference){ .bar .fill{ transition:width .7s cubic-bezier(.2,.7,.2,1); } }
+.fgrid div{ height:92px; border-radius:10px; display:flex; flex-direction:column; align-items:center; justify-content:center; border:1px solid; font-weight:900; } .fgrid small{ font-size:.65rem; font-weight:600; }
+.meter{ margin-top:14px; } .meter .row{ display:flex; justify-content:space-between; font-size:.84rem; }
+.meter .bar{ height:7px; border-radius:7px; background:#EDF2EF; margin-top:6px; overflow:hidden; } .meter .bar i{ display:block; height:100%; background:var(--green); }
+.legend-dots{ display:flex; flex-wrap:wrap; gap:6px 14px; margin-top:12px; font-size:.82rem; color:var(--mute); } .legend-dots i{ display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px; }
+.rt{ width:100%; border-collapse:collapse; font-size:.92rem; } .rt th{ text-align:left; color:var(--green); padding:.65rem; border-bottom:2px solid var(--line); } .rt td{ padding:.7rem; border-bottom:1px solid var(--line); }
+.tg{ border-radius:999px; padding:.15rem .7rem; font-size:.78rem; font-weight:800; white-space:nowrap; } .tg.ok{ background:#E2F3E8; color:var(--green2); } .tg.no{ background:#FDF0D5; color:#8A5A00; }
 
-/* ---------- footer */
-.st-key-footer{ position:relative; margin-top:80px; padding:46px 48px 22px; border-radius:30px; overflow:hidden;
-  border:1px solid rgba(155,214,92,.28);
-  background:radial-gradient(520px 260px at 0% 0%,rgba(74,222,128,.16),transparent 70%),radial-gradient(480px 240px at 100% 100%,rgba(155,214,92,.10),transparent 70%),linear-gradient(160deg,#10361F,#0A2415);
-  box-shadow:0 40px 90px -50px #000, inset 0 1px 0 rgba(255,255,255,.08); }
-.st-key-footer::before{ content:""; position:absolute; left:48px; right:48px; top:0; height:2px; background:linear-gradient(90deg,transparent,#4ADE80,#9BD65C,transparent); }
-.st-key-footer [data-testid="stHorizontalBlock"]{ gap:2.5rem !important; align-items:flex-start; flex-wrap:nowrap !important; }
-.st-key-footer [data-testid="stColumn"]{ min-width:0 !important; }
-.st-key-footer [data-testid="stVerticalBlock"]{ gap:.1rem !important; }
-@media (max-width:800px){ .st-key-footer [data-testid="stHorizontalBlock"]{ flex-wrap:wrap !important; } .st-key-footer [data-testid="stColumn"]{ min-width:45% !important; } }
-.st-key-footer [data-testid="stMarkdown"], .st-key-footer [data-testid="stElementContainer"]{ margin:0 !important; }
-.fcol h6{ margin:4px 0 16px; font-size:.72rem; letter-spacing:.16em; text-transform:uppercase; color:#4ADE80; font-weight:800; }
-.fcol p{ color:#B5C6BC; font-size:.9rem; line-height:1.75; margin:14px 0 18px; max-width:38ch; }
-.fcol .row{ display:flex; gap:12px; align-items:flex-start; color:#DCE8E1; font-size:.9rem; line-height:1.55; margin-bottom:14px; }
-.fcol .row i{ flex:none; width:32px; height:32px; border-radius:10px; display:grid; place-items:center; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.12); }
-.fcol .row svg{ width:16px; height:16px; stroke:#7FE3A8; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
-.fcol .row div{ min-width:0; overflow-wrap:anywhere; }
-.fcol .row small{ display:block; color:#8FA699; font-size:.74rem; margin-bottom:1px; }
-.fchips{ display:flex; flex-wrap:wrap; gap:8px; }
-.fchips span{ padding:5px 12px; border-radius:999px; font-size:.76rem; font-weight:700; color:#CFF3DC; background:rgba(74,222,128,.12); border:1px solid rgba(74,222,128,.28); }
-.fcol .kv{ display:flex; justify-content:space-between; gap:14px; padding:9px 0; border-bottom:1px dashed rgba(255,255,255,.14); font-size:.88rem; color:#B5C6BC; }
-.fcol .kv b{ color:#fff; font-weight:700; }
-.st-key-footer button{ background:transparent !important; border:0 !important; box-shadow:none !important; padding:6px 0 !important; min-height:0 !important; justify-content:flex-start !important; color:#DCE8E1 !important; }
-.st-key-footer button p{ color:inherit !important; font-size:.92rem; }
-.st-key-footer button:hover{ color:#4ADE80 !important; transform:translateX(4px); }
-.st-key-footer button p::before{ content:"→"; margin-right:10px; color:#4ADE80; }
-.fbottom{ margin-top:30px; padding-top:18px; border-top:1px solid rgba(255,255,255,.14); display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; font-size:.8rem; color:#8FA699; }
-.fbottom b{ color:#CFE3D6; font-weight:600; }
-@media (max-width:900px){ .st-key-footer{ padding:34px 24px 20px; } }
-.art img{ width:100%; max-width:520px; display:block; margin:0 auto; filter:drop-shadow(0 30px 30px rgba(0,0,0,.3)); }
-.small-art img{ max-width:420px; }
-.st-key-studio{ border:1px solid rgba(155,214,92,.3); border-radius:32px; padding:34px; background:linear-gradient(120deg,#0F3322,#18492F); box-shadow:0 40px 80px -50px #000; }
-.studio-h{ font-size:clamp(1.5rem,2.6vw,2.1rem); font-weight:800; line-height:1.2; margin-bottom:6px; }
-@media (max-width:900px){ .st-key-studio{ padding:20px; } }
-@media (prefers-reduced-motion:no-preference){
-  @supports (animation-timeline: view()){
-    @keyframes reveal{ from{ opacity:0; transform:translateY(56px) scale(.95) } to{ opacity:1; transform:none } }
-    .sec,.feat,.cls,.flow .f,.member,.tipc,.kpi,.step,.viz,.card,.st-key-ctaband,.site-footer{
-      animation:reveal linear both; animation-timeline:view(); animation-range:entry 0% entry 70%; }
-  }
-}
-.stApp .h1big,.stApp .h1big em{ color:#FFFFFF; }
-.fchip.b{ bottom:-4px; left:0; }
-/* ---------- header putih */
-.stApp .st-key-navbar button, .stApp .st-key-navbar button p{ color:#FFFFFF !important; }
-.stApp [class*="st-key-nav-on-"] button{ background:rgba(255,255,255,.18) !important; }
-.stApp .brand .nm, .stApp .brand .nm b, .stApp .st-key-navbar .brand *{ color:#FFFFFF !important; }
-/* ---------- grid lebih menonjol */
-.stApp .feat,.stApp .cls,.stApp .flow .f,.stApp .member,.stApp .tipc{ background:linear-gradient(160deg,#235C3D,#17432C);
-  border:1px solid rgba(167,243,190,.38); box-shadow:0 22px 40px -24px rgba(0,0,0,.75), inset 0 1px 0 rgba(255,255,255,.12); }
-.stApp .cls{ border-top:4px solid var(--c); }
-.stApp .feat span,.stApp .cls span,.stApp .flow .f span,.stApp .member span,.stApp .tipc span{ color:#E3EFE7; }
-.stApp .feat .ico{ color:#fff; background:rgba(255,255,255,.14); border-color:rgba(255,255,255,.28); }
-.stApp .feat:hover,.stApp .cls:hover,.stApp .flow .f:hover,.stApp .member:hover,.stApp .tipc:hover{ translate:0 -8px; border-color:#86EFAC; box-shadow:0 30px 50px -22px rgba(0,0,0,.8),0 0 0 1px #86EFAC; }
-.stApp .feat,.stApp .cls,.stApp .flow .f,.stApp .member,.stApp .tipc{ transition:translate .25s, border-color .25s, box-shadow .25s; }
-@media (prefers-reduced-motion:no-preference){
-  @supports (animation-timeline: view()){
-    @keyframes rise{ from{ opacity:0; transform:translateY(90px) scale(.85) } to{ opacity:1; transform:none } }
-    .stApp .feat,.stApp .cls,.stApp .flow .f,.stApp .member,.stApp .tipc{ animation:rise linear both; animation-timeline:view(); animation-range:entry 0% cover 28%; }
-    .stApp :is(.grid3,.grid4,.flow) > :nth-child(3n+2){ animation-range:entry 12% cover 32%; }
-    .stApp :is(.grid3,.grid4,.flow) > :nth-child(3n){ animation-range:entry 24% cover 36%; }
-  }
-}
+/* ===== footer (putih) */
+.st-key-footer{ margin-top:80px; padding:40px 0 22px; border-top:1px solid var(--line); }
+.fcol h6{ margin:4px 0 12px; padding:0; font-size:.78rem; letter-spacing:.14em; text-transform:uppercase; color:var(--green); font-weight:900; }
+.fcol p{ color:var(--mute); font-size:.93rem; line-height:1.7; margin-top:10px !important; }
+.fcol .logo-w{ color:var(--ink); }
+.st-key-footer button{ border:0 !important; background:transparent !important; padding:2px 0 !important; min-height:0 !important; }
+.st-key-footer div.stButton > button p{ color:var(--ink) !important; font-weight:600; font-size:.93rem; }
+.st-key-footer div.stButton > button:hover p{ color:var(--green) !important; }
+.st-key-footer [data-testid="stVerticalBlock"]{ gap:.35rem; }
+.fbottom{ margin-top:26px; padding-top:16px; border-top:1px solid var(--line); display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; font-size:.8rem; color:var(--mute); }
 
-/* ---------- responsif ponsel */
-[data-testid="stMain"]{ overflow-x:hidden; }
+@media (max-width:1000px) and (min-width:761px){ .grid4,.flow{ grid-template-columns:repeat(2,1fr); } .logo-w small, .logo-w b{ display:none; } .stApp .st-key-navbar button p{ font-size:.85rem; } }
 @media (max-width:760px){
-  .block-container,[data-testid="stMainBlockContainer"]{ padding:.7rem .8rem 2rem !important; }
-  [data-testid="stHeader"], [data-testid="stToolbar"], [data-testid="stDecoration"]{ display:none !important; }
-  [data-testid="stLayoutWrapper"]:has(> .st-key-navbar), [data-testid="stElementContainer"]:has(> .st-key-navbar), .st-key-navbar{ top:.4rem !important; }
-  /* kolom biasa menumpuk */
-  [data-testid="stHorizontalBlock"]{ flex-wrap:wrap !important; row-gap:.9rem; }
+  .block-container,[data-testid="stMainBlockContainer"]{ padding:0 1rem !important; }
+  [data-testid="stHorizontalBlock"]{ flex-wrap:wrap !important; }
   [data-testid="stColumn"]{ min-width:100% !important; flex:1 1 100% !important; }
-  /* navbar: logo ringkas + 4 menu sejajar */
-  .st-key-navbar{ padding:6px 8px; border-radius:16px; margin-bottom:14px; }
-  .st-key-navbar [data-testid="stHorizontalBlock"]{ flex-wrap:nowrap !important; gap:2px !important; row-gap:0; }
-  .st-key-navbar [data-testid="stColumn"]{ min-width:0 !important; flex:1 1 0 !important; }
-  .st-key-navbar [data-testid="stColumn"]:first-child{ flex:0 0 46px !important; }
-  .st-key-navbar .brand{ min-height:40px; }
-  .st-key-navbar button{ padding:.3rem .15rem !important; min-height:40px !important; border-radius:10px !important; }
-  .st-key-navbar button p, .stApp .st-key-navbar button p{ font-size:.74rem !important; }
-  /* hero */
-  .st-key-hero{ padding:26px 18px !important; border-radius:22px !important; margin-bottom:22px !important; }
-  .stApp .h1big{ font-size:2rem !important; line-height:1.1 !important; overflow-wrap:break-word; }
-  .lead{ font-size:.98rem; margin-bottom:22px; }
-  .mock{ min-height:0 !important; margin-top:8px !important; }
-  .fchip.a{ right:0 !important; } .fchip.b{ left:0 !important; }
-  /* judul seksi dan kartu */
-  .sec h2, .sec .h2{ font-size:1.55rem !important; }
-  .grid3,.grid4,.flow,.steps{ grid-template-columns:1fr !important; }
-  .kpi .v{ font-size:1.35rem; }
-  .stApp .feat,.stApp .cls,.stApp .flow .f,.stApp .member,.stApp .tipc{ animation:none !important; opacity:1 !important; transform:none !important; }
-  .stApp .feat:hover,.stApp .cls:hover,.stApp .flow .f:hover,.stApp .member:hover,.stApp .tipc:hover{ translate:none; }
-  /* footer */
-  .st-key-footer{ padding:30px 20px 18px !important; margin-top:50px; border-radius:24px; }
-  .st-key-footer [data-testid="stHorizontalBlock"]{ gap:1.4rem !important; }
-  .st-key-footer [data-testid="stColumn"]{ min-width:100% !important; }
-  .fbottom{ flex-direction:column; }
-  /* tab Analisis/Batch/Riwayat bisa digeser */
-  [role="tablist"]{ overflow-x:auto; scrollbar-width:none; }
-  iframe{ max-width:100% !important; }
+  .st-key-navbar{ padding:8px 10px 4px; }
+  .st-key-navbar [data-testid="stHorizontalBlock"]{ flex-wrap:wrap !important; gap:0 !important; row-gap:4px !important; }
+  .st-key-navbar [data-testid="stColumn"]{ min-width:0 !important; flex:1 0 18% !important; order:2; }
+  .st-key-navbar [data-testid="stColumn"]:first-child{ flex:1 1 55% !important; order:0; }
+  .st-key-navbar [data-testid="stColumn"]:last-child{ flex:0 0 42% !important; order:1; }
+  .st-key-navbar button{ padding:.2rem 0 !important; min-height:38px; }
+  .stApp .st-key-navbar button p{ font-size:.8rem; }
+  .grid3,.grid4,.flow{ grid-template-columns:1fr; }
+  .welcome{ padding-top:30px; }
+  .art{ margin-top:14px; } .art img{ height:250px; object-fit:cover; object-position:72% bottom; }
+  .st-key-ctaband,.st-key-studio{ padding:20px; }
 }
+@media (min-width:1100px){
+  .welcome{ padding-top:14px; } .welcome .mark{ width:420px; } .welcome p{ margin:6px auto 12px !important; }
+  .art{ margin-top:-150px; pointer-events:none; }
+}
+/* ===== selang-seling hijau putih */
+.band, .st-key-hero, .st-key-ctaband, .st-key-footer, .pagehead{ width:100vw !important; max-width:100vw !important; margin-left:calc(50% - 50vw) !important; }
+.band{ padding:0 0 64px; } .band .wrap{ max-width:1152px; margin:0 auto; padding:0 24px; } .band .sec{ margin-top:0; padding-top:60px; }
+.band.green{ background:var(--green); } .band.mint{ background:#E7F4EB; }
+.stApp .band.green .sec h2, .stApp .band.green .pill{ color:#fff; }
+.band.green .flow .f{ border:0; }
+.st-key-hero{ background:linear-gradient(120deg,#0B5E2E,#13934A); padding:56px max(24px, calc(50vw - 576px)) 40px; border-radius:0 0 50% 50% / 0 0 44px 44px; }
+.hero-t, .stApp .hero-t .pill{ color:#fff; }
+.hero-t .big{ font-size:clamp(2.1rem,4.4vw,3.6rem); font-weight:900; line-height:1.12; margin:10px 0 14px; } .hero-t em{ font-style:normal; color:#F2C94C; }
+.hero-t p{ color:#E6F4EB; font-size:1.08rem; line-height:1.7; max-width:520px; margin-bottom:12px !important; }
+.st-key-hero div.stButton > button{ background:transparent; border-color:#fff; color:#fff; }
+.st-key-hero div.stButton > button[kind="primary"]{ background:#fff; color:var(--green); }
+.scope{ width:100%; max-width:540px; display:block; margin:0 auto; }
+.st-key-ctaband{ background:var(--green); border:0; border-radius:0; box-shadow:none; margin-top:0 !important; padding:44px max(24px, calc(50vw - 576px)); }
+.stApp .st-key-ctaband h3{ color:#fff; } .st-key-ctaband p{ color:#E6F4EB; }
+.st-key-ctaband div.stButton > button[kind="primary"]{ background:#fff; color:var(--green); }
+.pagehead{ background:var(--green); padding:42px 24px 38px; margin-top:-1rem; margin-bottom:30px; }
+.stApp .pagehead h1, .stApp .pagehead p, .stApp .pagehead .pill{ color:#fff; }
+.pic{ aspect-ratio:4/3; border-radius:12px; background:#EDF6EF; margin-bottom:14px; overflow:hidden; display:grid; place-items:center; }
+.pic{ position:relative; display:block; } .pic img{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain; padding:8px; box-sizing:border-box; } .big-pic{ aspect-ratio:1; }
+.st-key-footer{ background:#0A4F27; margin-top:70px !important; padding:44px max(24px, calc(50vw - 576px)) 24px; border:0; }
+.stApp:has(.st-key-ctaband) .st-key-footer{ margin-top:0 !important; border-top:1px solid rgba(255,255,255,.18); }
+.fcol .logo-w, .stApp .fcol p, .stApp .fcol h6, .stApp .st-key-footer div.stButton > button p, .fbottom{ color:#fff !important; }
+.stApp .st-key-footer div.stButton > button:hover p{ color:#F2C94C !important; }
+.fbottom{ border-color:rgba(255,255,255,.18); }
+@media (max-width:760px){ .st-key-hero{ padding:34px 18px 26px; } .band .wrap{ padding:0 16px; } }
 </style>
 """
 st.markdown(CSS, unsafe_allow_html=True)
 
 
-def hero_bg_css() -> str:
-    """Bila ada assets/hero.(jpg|png|webp), pakai sebagai foto latar hero."""
+# ============================================================ logo & ilustrasi
+LEAF_MARK = ('<svg viewBox="0 0 40 40" aria-hidden="true"><path fill="currentColor" d="M35 4C16 4 5 13 5 25c0 4 1 7 3 9 2-9 8-16 18-20-7 6-12 12-14 22 2 1 4 1 6 1 12 0 18-13 17-33Z"/></svg>')
+
+
+def logo_html() -> str:
+    return f'<div class="logo-w">{LEAF_MARK}<div><b>tehscope</b><small>PINDAI DAUN TEH</small></div></div>'
+
+
+def svg_uri(svg: str) -> str:
+    return "data:image/svg+xml;base64," + base64.b64encode(svg.encode("utf-8")).decode("ascii")
+
+
+LEAF_PATH = "M200 22C292 58 352 134 340 222C328 306 268 352 200 372C132 352 72 306 60 222C48 134 108 58 200 22Z"
+
+
+def leaf_art(kind: str) -> str:
+    """Ilustrasi daun untuk tiap kondisi (viewBox 400x400, tanpa tag svg)."""
+    if kind == "non_tea":
+        return ('<path d="M110 150h160v110a70 70 0 0 1-70 70h-20a70 70 0 0 1-70-70Z" fill="#C9D3CD"/>'
+                '<path d="M270 175h20a40 40 0 0 1 0 80h-24" fill="none" stroke="#C9D3CD" stroke-width="22"/>'
+                '<path d="M150 118c-16-22 16-34 0-58M205 118c-16-22 16-34 0-58" fill="none" stroke="#AEBBB3" stroke-width="10" stroke-linecap="round"/>'
+                '<path d="M80 60l250 285" stroke="#C6361F" stroke-width="18" stroke-linecap="round"/>')
+    o = [f'<path d="{LEAF_PATH}" fill="#3F9A55" stroke="#24693A" stroke-width="6"/>',
+         '<path d="M200 394V52" stroke="#BFE3A8" stroke-width="7" stroke-linecap="round" fill="none"/>']
+    for y in (110, 165, 220, 275):
+        o.append(f'<path d="M200 {y + 34}Q160 {y + 18} 108 {y - 14}M200 {y + 34}Q240 {y + 18} 292 {y - 14}" stroke="#A9D693" stroke-width="3.5" fill="none" stroke-linecap="round"/>')
+
+    def dot(x, y, r, fill, extra=""):
+        o.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{fill}" {extra}/>')
+
+    if kind == "algal_spot":
+        for x, y, r in [(140, 150, 25), (255, 195, 30), (165, 265, 19), (252, 110, 15), (120, 215, 12), (235, 295, 17)]:
+            dot(x, y, r, "#C97A2B", 'stroke="#C9D6A0" stroke-width="6"')
+            dot(x, y, r * .45, "#E39A45")
+    elif kind == "brown_blight":
+        o.append('<path d="M322 154C282 150 243 172 256 205C225 225 243 270 277 262C270 298 292 307 305 301C335 268 346 215 322 154Z" fill="#7A4A24" stroke="#D9B14A" stroke-width="9" stroke-linejoin="round"/>'
+                 '<path d="M312 180c-34 6-42 22-32 38c-22 14-8 34 14 26" fill="none" stroke="#4F2D14" stroke-width="5"/>')
+        dot(128, 275, 22, "#7A4A24", 'stroke="#D9B14A" stroke-width="7"')
+    elif kind == "gray_blight":
+        for x, y, r in [(260, 175, 52), (135, 255, 33)]:
+            dot(x, y, r, "#C9C7BC", 'stroke="#6B4A2E" stroke-width="8"')
+            dot(x, y, r * .66, "none", 'stroke="#8F8B7E" stroke-width="4"')
+            dot(x, y, r * .34, "none", 'stroke="#8F8B7E" stroke-width="3"')
+            for dx, dy in [(-.2, -.1), (.15, .05), (0, .25), (.05, -.28)]:
+                dot(x + dx * r, y + dy * r, 3.5, "#1D1D1B")
+    elif kind == "helopeltis":
+        for x, y, r in [(135, 130, 14), (170, 175, 10), (250, 140, 17), (275, 215, 12), (230, 255, 15), (130, 230, 16), (175, 305, 11), (225, 90, 9), (110, 180, 9)]:
+            dot(x, y, r, "#3A2418", 'stroke="#B5A04A" stroke-width="5"')
+    elif kind == "red_spot":
+        for x, y, r in [(145, 140, 17), (250, 160, 23), (130, 235, 21), (235, 270, 15), (275, 235, 10), (175, 300, 12), (232, 105, 11)]:
+            dot(x, y, r, "#A52F24", 'stroke="#E58B4A" stroke-width="5"')
+    return "".join(o)
+
+
+def disease_img(kind: str) -> str:
+    """Pakai foto assets/penyakit/<kode>.jpg bila ada; jika tidak, ilustrasi."""
     for ext in ("jpg", "jpeg", "png", "webp"):
-        p = PROJECT_DIR / "assets" / f"hero.{ext}"
+        p = PROJECT_DIR / "assets" / "penyakit" / f"{kind}.{ext}"
         if p.exists():
             try:
-                im = Image.open(p).convert("RGB")
-                im.thumbnail((1600, 1600))
-                buf = io.BytesIO()
-                im.save(buf, "JPEG", quality=78)
-                uri = "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
-                return (".st-key-hero{background:linear-gradient(100deg,rgba(4,12,8,.96) 0%,rgba(4,12,8,.78) 45%,rgba(4,12,8,.35) 100%),"
-                        f"url({uri}) center/cover !important;}}")
+                return data_uri(Image.open(p), "JPEG", 640)
             except Exception:  # noqa: BLE001
-                return ""
-    return ""
+                break
+    return svg_uri(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">{leaf_art(kind)}</svg>')
 
 
-_bg = hero_bg_css()
-if _bg:
-    st.markdown(f"<style>{_bg}</style>", unsafe_allow_html=True)
+def scope_uri() -> str:
+    """Ilustrasi beranda: daun teh yang diperiksa dengan kaca pembesar."""
+    return svg_uri(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 480">'
+        '<circle cx="290" cy="240" r="222" fill="#fff" opacity=".08"/><circle cx="290" cy="240" r="170" fill="#fff" opacity=".08"/>'
+        f'<g transform="translate(60 38) rotate(24 200 200)">{leaf_art("brown_blight")}</g>'
+        '<path d="M432 342l74 80" stroke="#F2C94C" stroke-width="30" stroke-linecap="round"/>'
+        '<circle cx="364" cy="268" r="100" fill="#fff" opacity=".16"/><circle cx="364" cy="268" r="100" fill="none" stroke="#fff" stroke-width="15"/>'
+        '<path d="M300 228a76 76 0 0 1 52-36" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".8"/>'
+        '<g fill="none" stroke="#F2C94C" stroke-width="6" stroke-linecap="round"><path d="M322 246v-22h22M408 224h22v22M430 292v22h-22M344 314h-22v-22"/></g></svg>')
+
+
+def disease_cards(names) -> str:
+    return '<div class="grid4">' + "".join(
+        f'<div class="cls" style="--c:{CLASS_COLOR.get(n, ACC)}"><div class="pic"><img src="{disease_img(n)}" alt="{esc(LABELS.get(n, n))}"></div>'
+        f'<b>{esc(LABELS.get(n, n))}</b><span>{esc(KNOWLEDGE[n]["signs"][0])}</span></div>' for n in names if n in KNOWLEDGE) + '</div>'
 
 
 # ============================================================ utilitas
@@ -735,7 +657,7 @@ def gauge_svg(conf: float, thr: float, color: str) -> str:
     arc = f"M {cx - r} {cy} A {r} {r} 0 0 1 {cx + r} {cy}"
     return (
         f'<svg viewBox="0 0 200 118" role="img" aria-label="Confidence {conf * 100:.0f} persen, ambang {thr * 100:.0f} persen">'
-        f'<path d="{arc}" fill="none" stroke="rgba(255,255,255,.09)" stroke-width="12" stroke-linecap="round"/>'
+        f'<path d="{arc}" fill="none" stroke="rgba(20,60,35,.09)" stroke-width="12" stroke-linecap="round"/>'
         f'<path d="{arc}" fill="none" stroke="{color}" stroke-width="12" stroke-linecap="round" '
         f'stroke-dasharray="{length:.1f}" stroke-dashoffset="{off:.1f}" style="filter:drop-shadow(0 0 6px {color}88)"/>'
         f'<line x1="{x0:.1f}" y1="{y0:.1f}" x2="{x1:.1f}" y2="{y1:.1f}" stroke="{GOLD}" stroke-width="3" stroke-linecap="round"/>'
@@ -752,8 +674,8 @@ def verdict_html(d: dict, thr: float) -> str:
     if d["status"] == "uncertain":
         title = f"Terdekat: {label}"
     return (
-        f'<div class="verdict" style="background:radial-gradient(500px 200px at 0% 0%,{c}30,transparent 70%),rgba(255,255,255,.03);border-color:{c}55">'
-        f'<div class="left"><div class="mark" style="background:{c};color:#04120A">{meta["mark"]}</div>'
+        f'<div class="verdict" style="background:radial-gradient(500px 200px at 0% 0%,{c}30,transparent 70%),#fff;border-color:{c}66">'
+        f'<div class="left"><div class="mark" style="background:{c};color:#fff">{meta["mark"]}</div>'
         f'<div><div class="k" style="color:{c}">{esc(meta["title"])}</div><div class="t">{esc(title)}</div>'
         f'<div class="s">{esc(meta["text"])}</div></div></div>{gauge_svg(d["conf"], thr, c)}</div>'
     )
@@ -782,8 +704,8 @@ def radar_svg(probs, names, top_idx: int) -> str:
     pt = lambda a, r: (cx + r * math.cos(a), cy + r * math.sin(a))  # noqa: E731
     rings = "".join(
         '<polygon points="' + " ".join(f"{pt(a, R * f)[0]:.1f},{pt(a, R * f)[1]:.1f}" for a in ang) +
-        f'" fill="none" stroke="rgba(255,255,255,{.16 if f == 1 else .08})" stroke-width="1"/>' for f in (.25, .5, .75, 1))
-    spokes = "".join(f'<line x1="{cx}" y1="{cy}" x2="{pt(a, R)[0]:.1f}" y2="{pt(a, R)[1]:.1f}" stroke="rgba(255,255,255,.08)"/>' for a in ang)
+        f'" fill="none" stroke="rgba(20,60,35,{.16 if f == 1 else .08})" stroke-width="1"/>' for f in (.25, .5, .75, 1))
+    spokes = "".join(f'<line x1="{cx}" y1="{cy}" x2="{pt(a, R)[0]:.1f}" y2="{pt(a, R)[1]:.1f}" stroke="rgba(20,60,35,.08)"/>' for a in ang)
     poly = " ".join(f"{pt(a, R * max(0.02, float(probs[i])))[0]:.1f},{pt(a, R * max(0.02, float(probs[i])))[1]:.1f}" for i, a in enumerate(ang))
     dots = "".join(
         f'<circle cx="{pt(a, R * max(0.02, float(probs[i])))[0]:.1f}" cy="{pt(a, R * max(0.02, float(probs[i])))[1]:.1f}" '
@@ -797,7 +719,7 @@ def radar_svg(probs, names, top_idx: int) -> str:
         labels += (f'<text x="{x:.1f}" y="{y + 4:.1f}" text-anchor="{anchor}" font-size="11" fill="{INK if hi else MUTE}" '
                    f'font-weight="{700 if hi else 500}">{esc(SHORT.get(names[i], names[i]))}</text>')
     return (f'<svg viewBox="0 0 340 300" role="img" aria-label="Radar probabilitas kelas">{rings}{spokes}'
-            f'<polygon points="{poly}" fill="rgba(34,197,94,.28)" stroke="{ACC}" stroke-width="2" stroke-linejoin="round"/>{dots}{labels}</svg>')
+            f'<polygon points="{poly}" fill="rgba(15,127,62,.28)" stroke="{ACC}" stroke-width="2" stroke-linejoin="round"/>{dots}{labels}</svg>')
 
 
 def focus_grid_html(cam: np.ndarray) -> str:
@@ -811,7 +733,7 @@ def focus_grid_html(cam: np.ndarray) -> str:
     for r in range(3):
         for c in range(3):
             a = .08 + .62 * share[r, c] / mx
-            out += (f'<div style="background:rgba(34,197,94,{a:.2f});border-color:rgba(34,197,94,{min(1, a + .2):.2f})">'
+            out += (f'<div style="background:rgba(15,127,62,{a:.2f});border-color:rgba(15,127,62,{min(1, a + .2):.2f})">'
                     f'{share[r, c] * 100:.0f}%<small>{names[r][c]}</small></div>')
     return f'<div class="fgrid">{out}</div>'
 
@@ -819,13 +741,13 @@ def focus_grid_html(cam: np.ndarray) -> str:
 def attention_card_html(cam: np.ndarray) -> str:
     st_ = attention_stats(cam)
     cx, cy = 10 + 180 * st_["cx"], 10 + 120 * st_["cy"]
-    grid = "".join(f'<line x1="{10 + 60 * k}" y1="10" x2="{10 + 60 * k}" y2="130" stroke="rgba(255,255,255,.07)"/>' for k in (1, 2))
-    grid += "".join(f'<line x1="10" y1="{10 + 40 * k}" x2="190" y2="{10 + 40 * k}" stroke="rgba(255,255,255,.07)"/>' for k in (1, 2))
+    grid = "".join(f'<line x1="{10 + 60 * k}" y1="10" x2="{10 + 60 * k}" y2="130" stroke="rgba(20,60,35,.07)"/>' for k in (1, 2))
+    grid += "".join(f'<line x1="10" y1="{10 + 40 * k}" x2="190" y2="{10 + 40 * k}" stroke="rgba(20,60,35,.07)"/>' for k in (1, 2))
     svg = (f'<svg viewBox="0 0 200 140" role="img" aria-label="Pusat perhatian model" style="max-height:150px">'
-           f'<rect x="10" y="10" width="180" height="120" rx="10" fill="rgba(255,255,255,.025)" stroke="rgba(255,255,255,.16)"/>{grid}'
+           f'<rect x="10" y="10" width="180" height="120" rx="10" fill="rgba(20,60,35,.025)" stroke="rgba(20,60,35,.16)"/>{grid}'
            f'<line x1="{cx:.1f}" y1="10" x2="{cx:.1f}" y2="130" stroke="rgba(245,196,81,.35)" stroke-dasharray="3 3"/>'
            f'<line x1="10" y1="{cy:.1f}" x2="190" y2="{cy:.1f}" stroke="rgba(245,196,81,.35)" stroke-dasharray="3 3"/>'
-           f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="14" fill="rgba(34,197,94,.2)"/><circle cx="{cx:.1f}" cy="{cy:.1f}" r="5" fill="{GOLD}"/></svg>')
+           f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="14" fill="rgba(15,127,62,.2)"/><circle cx="{cx:.1f}" cy="{cy:.1f}" r="5" fill="{GOLD}"/></svg>')
 
     def meter(label: str, v: float) -> str:
         return (f'<div class="meter"><div class="row"><span>{label}</span><b>{v * 100:.0f}%</b></div>'
@@ -844,7 +766,7 @@ def donut_svg(parts: list[tuple[float, str]], big: str, small: str) -> str:
                      f'stroke-dasharray="{max(ln - 2, 0.1):.1f} {circ:.1f}" stroke-dashoffset="{-off:.1f}" transform="rotate(-90 60 60)"/>')
         off += ln
     return (f'<svg viewBox="0 0 120 120" style="max-width:190px;margin:0 auto" role="img">'
-            f'<circle cx="60" cy="60" r="{r}" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="13"/>{segs}'
+            f'<circle cx="60" cy="60" r="{r}" fill="none" stroke="rgba(20,60,35,.06)" stroke-width="13"/>{segs}'
             f'<text x="60" y="62" text-anchor="middle" font-size="22" font-weight="800" fill="{INK}">{esc(big)}</text>'
             f'<text x="60" y="76" text-anchor="middle" font-size="7" fill="{MUTE}" letter-spacing=".6">{esc(small)}</text></svg>')
 
@@ -949,7 +871,7 @@ def grouped_bars_svg(models) -> str:
     out = f'<svg viewBox="0 0 {W} 250" role="img" aria-label="Akurasi per skenario">'
     for g in (25, 50, 75, 100):
         y = base - g * 1.7
-        out += f'<line x1="34" x2="{W}" y1="{y}" y2="{y}" stroke="rgba(255,255,255,.08)"/><text x="2" y="{y + 4}" font-size="10" fill="{MUTE}">{g}</text>'
+        out += f'<line x1="34" x2="{W}" y1="{y}" y2="{y}" stroke="rgba(20,60,35,.08)"/><text x="2" y="{y + 4}" font-size="10" fill="{MUTE}">{g}</text>'
     gw = (W - 50) / len(models)
     for i, m in enumerate(models):
         x0 = 50 + i * gw + (gw - 132) / 2
@@ -968,7 +890,7 @@ def curve_svg(curve, thr: float) -> str:
     pts = " ".join(f"{X(c):.1f},{Y(a):.1f}" for _, c, a in curve)
     dots = "".join(f'<circle cx="{X(c):.1f}" cy="{Y(a):.1f}" r="3.5" fill="{ACC}"/>' for _, c, a in curve)
     t, c, a = min(curve, key=lambda r: abs(r[0] - thr))
-    grid = "".join(f'<line x1="40" x2="620" y1="{Y(v):.1f}" y2="{Y(v):.1f}" stroke="rgba(255,255,255,.08)"/><text x="2" y="{Y(v) + 4:.1f}" font-size="10" fill="{MUTE}">{v * 100:.0f}</text>' for v in (.88, .92, .96))
+    grid = "".join(f'<line x1="40" x2="620" y1="{Y(v):.1f}" y2="{Y(v):.1f}" stroke="rgba(20,60,35,.08)"/><text x="2" y="{Y(v) + 4:.1f}" font-size="10" fill="{MUTE}">{v * 100:.0f}</text>' for v in (.88, .92, .96))
     return (f'<svg viewBox="0 0 640 250" role="img" aria-label="Coverage dan selective accuracy">{grid}'
             f'<polyline points="{pts}" fill="none" stroke="{ACC}" stroke-width="3" stroke-linejoin="round"/>{dots}'
             f'<circle cx="{X(c):.1f}" cy="{Y(a):.1f}" r="9" fill="none" stroke="{GOLD}" stroke-width="2.5"/>'
@@ -1017,67 +939,64 @@ VERSION = MODEL_DIR.name.replace("deploy", "").strip("_") or "v1"
 S.setdefault("page", "beranda")
 
 
-# ================================================================ navbar
+# ================================================================ header
 with st.container(key="navbar"):
-    cols = st.columns([2.6, 1, 1.2, 1, 1], vertical_alignment="center")
-    cols[0].markdown('<div class="brand"><div class="logo">🍃</div><div class="nm">Teh<b>Scope</b></div></div>', unsafe_allow_html=True)
-    for col, (pid, label) in zip(cols[1:], PAGES):
+    cols = st.columns([2.8, 1, 1, 1.05, .85, .95, 1.6], vertical_alignment="center")
+    cols[0].markdown(logo_html(), unsafe_allow_html=True)
+    for col, (pid, label) in zip(cols[1:6], PAGES):
         with col:
             with st.container(key=f"nav-{'on' if S['page'] == pid else 'off'}-{pid}"):
                 st.button(label, key=f"navbtn_{pid}", on_click=go, args=(pid,), **FULL)
+    with cols[6]:
+        with st.container(key="navcta"):
+            st.button("Deteksi Daun", key="navbtn_uji", on_click=go, args=("uji",), **FULL)
 
 
 # ================================================================ HALAMAN: BERANDA
+def head(pill: str, title: str, sub: str = "") -> str:
+    return f'<div class="sec"><span class="pill">{esc(pill)}</span><h2>{esc(title)}</h2>{f"<p>{esc(sub)}</p>" if sub else ""}</div>'
+
+
+def band(inner: str, tone: str = "") -> None:
+    """Bagian selebar layar: "" putih, "green" hijau, "mint" hijau muda."""
+    st.markdown(f'<div class="band {tone}"><div class="wrap">{inner}</div></div>', unsafe_allow_html=True)
+
+
 def page_home() -> None:
+    st.markdown("<style>[data-testid='stMainBlockContainer'] > [data-testid='stVerticalBlock']{gap:0}</style>", unsafe_allow_html=True)
     with st.container(key="hero"):
         c1, c2 = st.columns([1.1, 1], gap="large", vertical_alignment="center")
         with c1:
-            st.markdown('<span class="pill"><i></i>Next-gen Agrotech · Computer Vision</span>'
-                        '<div class="h1big">Selamatkan Kebun Teh Anda dari <em>Penyakit Daun</em></div>'
-                        '<p class="lead">Deteksi penyakit, hama, atau daun non-teh dari satu foto dengan AI Vision. '
-                        'Setiap hasil disertai peta Grad-CAM dan tingkat keyakinan yang transparan, agar keputusan di kebun lebih cepat dan tepat.</p>',
+            st.markdown('<div class="hero-t"><span class="pill">Pemeriksa daun teh berbasis AI</span>'
+                        '<div class="big">Satu foto daun,<br><em>kebun lebih terjaga.</em></div>'
+                        '<p>Foto daun yang mencurigakan. Teh Scope memperkirakan penyakit atau hamanya dan menunjukkan bagian yang diperiksa.</p></div>',
                         unsafe_allow_html=True)
-            b1, b2, _ = st.columns([1.2, 1.2, 1])
-            b1.button("Mulai Analisis →", type="primary", key="cta_start", on_click=go, args=("uji",), **FULL)
-            b2.button("Pelajari lebih lanjut", key="cta_about", on_click=go, args=("tentang",), **FULL)
-            st.markdown(f'<div class="hero-stats"><div><b>{len(NAMES)}</b><span>Kelas kondisi</span></div>'
-                        f'<div><b>{predictor.image_size}px</b><span>Ukuran input</span></div>'
-                        f'<div><b>{esc(predictor.model_name)}</b><span>Arsitektur model {esc(VERSION)}</span></div></div>', unsafe_allow_html=True)
+            b1, b2 = st.columns(2)
+            b1.button("Periksa Daun Saya", type="primary", key="cta_start", on_click=go, args=("uji",), **FULL)
+            b2.button("Lihat Daftar Penyakit", key="cta_about", on_click=go, args=("penyakit",), **FULL)
         with c2:
-            st.markdown(
-                f'<div class="mock"><div class="mock-card"><div class="mock-img">{LEAF_SVG}<div class="heat"></div></div>'
-                '<div class="mock-lbl"><b>Hawar cokelat</b><span>94%</span></div><div class="mock-bar"><i></i></div>'
-                '<div class="mock-sub">Contoh tampilan hasil analisis</div></div>'
-                '<div class="fchip a">✓ Prediksi diterima</div><div class="fchip b">Grad-CAM aktif</div>'
-                f'<div class="fchip c">{len(NAMES)} kelas kondisi</div></div>', unsafe_allow_html=True)
+            st.markdown(f'<img class="scope" src="{scope_uri()}" alt="Daun teh diperiksa dengan kaca pembesar">', unsafe_allow_html=True)
 
-    sec_head("Fitur", "Semua yang Anda butuhkan untuk memantau daun teh",
-             "Dari satu foto sampai laporan, tanpa keahlian teknis.")
     feats = [("scan", f"Deteksi {len(NAMES)} kondisi", "Penyakit, hama, daun sehat, dan penolakan foto bukan daun teh dalam satu model."),
              ("flame", "Grad-CAM transparan", "Peta panas menunjukkan bagian daun yang menjadi dasar prediksi model."),
              ("gauge", "Ambang keyakinan", "Bila model ragu, hasilnya 'Belum yakin' dan meminta foto ulang, bukan menebak."),
              ("layers", "Analisis massal", f"Proses hingga {MAX_BATCH} foto sekaligus lalu unduh hasilnya sebagai CSV."),
              ("image", "Cek kualitas foto", "Ketajaman, pencahayaan, dan resolusi diperiksa agar Anda tahu seberapa layak fotonya."),
              ("file", "Laporan siap unduh", "Simpan hasil sebagai laporan HTML, JSON, atau gambar Grad-CAM.")]
-    st.markdown('<div class="grid3">' + "".join(
-        f'<div class="feat"><div class="ico">{icon(i)}</div><b>{esc(t)}</b><span>{esc(s)}</span></div>' for i, t, s in feats) + '</div>', unsafe_allow_html=True)
+    band(head("Fitur", "Semua yang Anda butuhkan untuk memantau daun teh", "Dari satu foto sampai laporan, tanpa keahlian teknis.")
+         + '<div class="grid3">' + "".join(f'<div class="feat"><div class="ico">{icon(i)}</div><b>{esc(t)}</b><span>{esc(s)}</span></div>' for i, t, s in feats) + '</div>')
 
-    sec_head("Cara kerja", "Dari foto sampai keputusan dalam hitungan detik")
     flow = [("Unggah foto", "Ambil dari kamera atau pilih file JPG, PNG, WEBP, BMP hingga 10 MB."),
-            ("Praproses & klasifikasi", f"Foto diubah ke {predictor.image_size}×{predictor.image_size} px, lalu {predictor.model_name} menghitung probabilitas {len(NAMES)} kelas."),
-            ("Ambang keputusan", f"Confidence ≥ {predictor.threshold:.2f} diterima, di bawahnya 'belum yakin', dan foto non-teh ditolak."),
-            ("Penjelasan & laporan", "Grad-CAM menunjukkan area yang dilihat model, lengkap dengan langkah umum dan laporan unduhan.")]
-    st.markdown('<div class="flow">' + "".join(
-        f'<div class="f"><div class="num">{n}</div><b>{esc(t)}</b><span>{esc(s)}</span></div>' for n, (t, s) in enumerate(flow, 1)) + '</div>', unsafe_allow_html=True)
+            ("Klasifikasi", f"{predictor.model_name} menghitung probabilitas {len(NAMES)} kelas."),
+            ("Ambang keputusan", f"Confidence ≥ {predictor.threshold:.2f} diterima, di bawahnya 'belum yakin', foto non-teh ditolak."),
+            ("Penjelasan", "Grad-CAM, langkah umum, dan laporan siap unduh.")]
+    band(head("Cara kerja", "Dari foto sampai keputusan") + '<div class="flow">' + "".join(
+        f'<div class="f"><div class="num">{n}</div><b>{esc(t)}</b><span>{esc(s)}</span></div>' for n, (t, s) in enumerate(flow, 1)) + '</div>', "green")
 
-    sec_head("Cakupan", "Kondisi yang dapat dikenali")
-    st.markdown('<div class="grid4">' + "".join(
-        f'<div class="cls" style="--c:{CLASS_COLOR.get(n, ACC)}"><b>{esc(LABELS.get(n, n))}</b>'
-        f'<span>{esc((KNOWLEDGE[n]["signs"] or [KNOWLEDGE[n]["cause"]])[0])}</span></div>' for n in NAMES if n in KNOWLEDGE) + '</div>', unsafe_allow_html=True)
+    band(head("Cakupan", "Kondisi yang dapat dikenali") + disease_cards(NAMES))
 
-    sec_head("Tips", "Agar hasil lebih akurat")
-    st.markdown('<div class="grid4">' + "".join(
-        f'<div class="tipc"><div class="n">{n}</div><b>{esc(t)}</b><span>{esc(s)}</span></div>' for n, t, s in PHOTO_TIPS) + '</div>', unsafe_allow_html=True)
+    band(head("Tips", "Agar hasil lebih akurat") + '<div class="grid4">' + "".join(
+        f'<div class="tipc"><div class="n">{n}</div><b>{esc(t)}</b><span>{esc(s)}</span></div>' for n, t, s in PHOTO_TIPS) + '</div>', "mint")
 
     with st.container(key="ctaband"):
         a, b = st.columns([2.4, 1], gap="large", vertical_alignment="center")
@@ -1087,7 +1006,7 @@ def page_home() -> None:
 
 # ================================================================ HALAMAN: UJI COBA
 def page_test() -> None:
-    page_head("Uji Coba", "Analisis daun teh Anda",
+    page_head("Deteksi Daun", "Analisis daun teh Anda",
               "Unggah satu foto atau banyak foto sekaligus. Hasil lengkap dengan Grad-CAM, probabilitas, dan penilaian kualitas foto.")
 
     thr, use_cam = float(predictor.threshold), True
@@ -1108,17 +1027,10 @@ def page_test() -> None:
                 up = (st.file_uploader("Seret foto daun ke sini atau pilih file", type=ALLOWED_TYPES, key="single_up")
                       if src == "Unggah file" else st.camera_input("Ambil foto daun"))
             with right_art:
-                st.markdown(
-                    f'<div class="mock"><div class="mock-card"><div class="mock-img">{LEAF_SVG}<div class="heat"></div></div>'
-                    '<div class="mock-lbl"><b>Hawar cokelat</b><span>94%</span></div><div class="mock-bar"><i></i></div>'
-                    '<div class="mock-sub">Contoh tampilan hasil analisis</div></div>'
-                    '<div class="fchip a">✓ Prediksi diterima</div><div class="fchip b">Grad-CAM aktif</div>'
-                    f'<div class="fchip c">{len(NAMES)} kelas kondisi</div></div>', unsafe_allow_html=True)
+                st.markdown('<div class="tiplist">' + "".join(
+                    f'<div class="t"><i>{n}</i><div><b>{esc(t)}</b><br><span>{esc(x)}</span></div></div>' for n, t, x in PHOTO_TIPS)
+                    + '</div>', unsafe_allow_html=True)
         if up is None:
-            sec_head("Panduan foto", "Foto yang bagus, hasil lebih tepat")
-            st.markdown('<div class="grid4">' + "".join(
-                f'<div class="tipc"><div class="n">{n}</div><b>{esc(t)}</b><span>{esc(x)}</span></div>' for n, t, x in PHOTO_TIPS)
-                + '</div>', unsafe_allow_html=True)
             sec_head("Dikenali", "Kondisi yang akan diperiksa")
             st.markdown('<div class="grid4">' + "".join(
                 f'<div class="cls" style="--c:{CLASS_COLOR.get(n, ACC)}"><b>{esc(LABELS.get(n, n))}</b>'
@@ -1371,6 +1283,11 @@ def page_test() -> None:
 
 
 # ================================================================ HALAMAN: TENTANG
+def team_grid() -> None:
+    st.markdown('<div class="grid3">' + "".join(
+        f'<div class="member"><div class="av">{ini}</div><b>{esc(nm)}</b><span>Universitas Muhammadiyah Malang</span></div>' for nm, ini in TEAM) + '</div>', unsafe_allow_html=True)
+
+
 def page_about() -> None:
     page_head("Tentang", "Prototipe penelitian untuk pemantauan daun teh",
               "Teh Scope mengenali kondisi daun teh dari foto dan menjelaskan alasannya, bukan sekadar memberi label.")
@@ -1379,10 +1296,15 @@ def page_about() -> None:
                 f'<div class="feat"><div class="ico">{icon("gauge")}</div><b>Mengapa transparan?</b><span>Setiap hasil disertai confidence, ambang keputusan, dan Grad-CAM agar bisa diperiksa manusia.</span></div>'
                 f'<div class="feat"><div class="ico">{icon("building")}</div><b>Siapa pembuatnya?</b><span>Mahasiswa Universitas Muhammadiyah Malang sebagai bagian dari tugas besar. Hasil bersifat indikatif.</span></div>'
                 '</div>', unsafe_allow_html=True)
-    st.write("")
-    tab_res, tab_guide, tab_model = st.tabs(["Hasil", "Panduan", "Model"])
+    sec_head("Teknis", "Model yang digunakan")
+    model_info()
+    sec_head("Tim", "Pengembang")
+    team_grid()
 
-    with tab_res:
+
+def page_research() -> None:
+    page_head("Riset", "Hasil evaluasi model", "Angka pengujian apa adanya, termasuk keterbatasannya.")
+    if True:
         D, best = RES["D"], max(RES["models"], key=lambda m: m["A"])
         section("Evaluasi", "Seberapa baik modelnya?")
         st.caption("Angka dari evaluasi notebook pada data uji. Dalam dataset = Kaggle, lintas dataset = Mendeley (tidak dipakai saat training).")
@@ -1408,12 +1330,19 @@ def page_about() -> None:
         st.markdown("<div class='note warn' style='margin-top:12px'><span class='d'></span><span>Akurasi turun jelas saat model bertemu dataset lain, dan foto lapangan bisa berbeda lagi. "
                     "Ambang dipilih dari data validasi yang satu sumber dengan data latih, sehingga cenderung longgar untuk data baru.</span></div>", unsafe_allow_html=True)
 
-    with tab_guide:
-        section("Referensi", "Panduan kondisi daun")
+
+def page_disease() -> None:
+    page_head("Penyakit", "Penyakit dan hama daun teh", "Pilih kondisi untuk melihat ciri, penyebab, dan langkah umum penanganannya.")
+    st.markdown(disease_cards(NAMES), unsafe_allow_html=True)
+    st.caption("Gambar berupa ilustrasi ciri gejala, bukan foto asli.")
+    if True:
         st.caption("Ringkasan umum untuk memahami tiap kelas. Bukan pengganti pemeriksaan lapangan atau saran penyuluh.")
         pick = st.selectbox("Pilih kondisi", list(NAMES), format_func=lambda n: LABELS.get(n, n))
         with st.container(border=True):
-            knowledge_panel(pick)
+            g1, g2 = st.columns([1, 2.4], gap="large")
+            g1.markdown(f'<div class="pic big-pic"><img src="{disease_img(pick)}" alt="{esc(LABELS.get(pick, pick))}"></div>', unsafe_allow_html=True)
+            with g2:
+                knowledge_panel(pick)
         section("Logika", "Cara model memutuskan")
         t = predictor.threshold
         st.markdown(
@@ -1421,8 +1350,9 @@ def page_about() -> None:
 <div class="note warn"><span class="d"></span><span><b>Belum yakin.</b> Kelas teh tertinggi, tetapi confidence &lt; {t:.2f}. Foto ulang.</span></div>
 <div class="note bad" style="margin:0"><span class="d"></span><span><b>Ditolak.</b> Prediksi tertinggi adalah bukan daun teh.</span></div></div>""", unsafe_allow_html=True)
 
-    with tab_model:
-        section("Teknis", "Informasi model")
+
+def model_info() -> None:
+    if True:
         try:
             n_params = sum(p.numel() for p in predictor.model.parameters())
         except Exception:  # noqa: BLE001
@@ -1489,40 +1419,29 @@ def page_contact() -> None:
             'width="100%" height="250" style="border:0;border-radius:18px;filter:saturate(.9)" loading="lazy" '
             'referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>', height=256)
         st.markdown('<a href="https://www.google.com/maps/search/?api=1&query=Universitas+Muhammadiyah+Malang+Kampus+3" target="_blank" rel="noopener" '
-                    'style="color:#7FE3A8;font-size:.88rem;font-weight:600;text-decoration:none">Buka di Google Maps ↗</a>', unsafe_allow_html=True)
+                    'style="color:#0F7F3E;font-size:.88rem;font-weight:600;text-decoration:none">Buka di Google Maps ↗</a>', unsafe_allow_html=True)
 
-    sec_head("Tim", "Pengembang", left=True)
-    st.markdown('<div class="grid3">' + "".join(
-        f'<div class="member"><div class="av">{ini}</div><b>{esc(nm)}</b><span>Universitas Muhammadiyah Malang</span></div>' for nm, ini in TEAM) + '</div>', unsafe_allow_html=True)
+    sec_head("Tim", "Pengembang")
+    team_grid()
 
 
 # ================================================================ render halaman
-{"beranda": page_home, "uji": page_test, "tentang": page_about, "kontak": page_contact}[S["page"]]()
+{"beranda": page_home, "uji": page_test, "tentang": page_about, "penyakit": page_disease,
+ "riset": page_research, "kontak": page_contact}[S["page"]]()
 
 # ================================================================== footer
 with st.container(key="footer"):
-    f1, f2, f3, f4 = st.columns([1.55, 0.7, 1.0, 1.5])
+    f1, f2, f3 = st.columns([1.6, 0.8, 1.2], gap="large")
     with f1:
-        st.markdown(
-            '<div class="fcol"><div class="brand"><div class="logo">🍃</div><div class="nm" style="display:block">Teh<b>Scope</b></div></div>'
-            '<p>Diagnosis visual daun teh berbasis computer vision, lengkap dengan Grad-CAM dan tingkat keyakinan yang transparan.</p>'
-            '<div class="fchips"><span>Computer Vision</span><span>Grad-CAM</span></div></div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="fcol">{logo_html()}<p>Diagnosis visual daun teh berbasis computer vision, dengan tingkat keyakinan yang transparan.</p></div>',
+                    unsafe_allow_html=True)
     with f2:
         st.markdown('<div class="fcol"><h6>Navigasi</h6></div>', unsafe_allow_html=True)
-        for pid, label in PAGES:
+        for pid, label in FOOT_PAGES:
             st.button(label, key=f"fnav_{pid}", on_click=go, args=(pid,))
     with f3:
-        st.markdown(
-            f'<div class="fcol"><h6>Sistem</h6>'
-            f'<div class="kv"><span>Model</span><b>{esc(VERSION)} · {esc(predictor.model_name)}</b></div>'
-            f'<div class="kv"><span>Kelas</span><b>{len(NAMES)}</b></div>'
-            f'<div class="kv"><span>Input</span><b>{predictor.image_size}px</b></div>'
-            f'<div class="kv"><span>Ambang bawaan</span><b>{predictor.threshold:.2f}</b></div></div>', unsafe_allow_html=True)
-    with f4:
-        st.markdown(
-            f'<div class="fcol"><h6>Hubungi kami</h6>'
-            f'<div class="row"><i>{icon("building")}</i><div><small>Kampus</small>Universitas Muhammadiyah Malang<br>Kampus 3, Jl. Raya Tlogomas No. 246</div></div>'
-            f'<div class="row"><i>{icon("mail")}</i><div><small>Email</small>{esc(CONTACT_EMAIL or "-")}</div></div></div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="fcol"><h6>Hubungi kami</h6><p>Universitas Muhammadiyah Malang<br>Kampus 3, Jl. Raya Tlogomas No. 246<br>{esc(CONTACT_EMAIL or "-")}</p></div>',
+                    unsafe_allow_html=True)
     st.markdown(
         f'<div class="fbottom"><span>© {datetime.now().year} <b>{esc(COPYRIGHT_HOLDER)}</b>. Hak cipta dilindungi.</span>'
         f'<span>{esc(COPYRIGHT_NOTE)} Foto hanya diproses di memori selama sesi.</span></div>', unsafe_allow_html=True)
