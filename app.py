@@ -374,6 +374,20 @@ div.stFormSubmitButton > button p{ color:#fff !important; }
 .stApp .st-key-footer div.stButton > button:hover p{ color:#F2C94C !important; }
 .fbottom{ border-color:rgba(255,255,255,.18); }
 @media (max-width:760px){ .st-key-hero{ padding:34px 18px 26px; } .band .wrap{ padding:0 16px; } }
+/* ===== perbaikan responsif */
+.feat > div{ min-width:0; } .feat span, .fcol p{ overflow-wrap:anywhere; }
+.card:has(.rt){ overflow-x:auto; }
+@media (min-width:761px) and (max-width:1000px){
+  .st-key-hero [data-testid="stColumn"] [data-testid="stColumn"]{ min-width:100% !important; flex:1 1 100% !important; }
+  .st-key-hero [data-testid="stColumn"] [data-testid="stHorizontalBlock"]{ flex-wrap:wrap !important; }
+  .st-key-footer [data-testid="stHorizontalBlock"]{ flex-wrap:wrap !important; }
+  .st-key-footer [data-testid="stColumn"]:first-child{ flex:1 1 100% !important; }
+}
+@media (max-width:760px){
+  .grid4:has(.cls){ grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .grid4 .cls{ padding:10px; } .grid4 .cls b{ font-size:.95rem; } .grid4 .cls span{ font-size:.82rem; line-height:1.5; display:block; }
+  .card:has(.rt){ padding:10px; } .rt{ font-size:.78rem; } .rt th, .rt td{ padding:.45rem .3rem; } .tg{ white-space:normal; display:inline-block; font-size:.68rem; padding:.15rem .45rem; text-align:center; }
+}
 </style>
 """
 st.markdown(CSS, unsafe_allow_html=True)
