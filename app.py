@@ -116,7 +116,11 @@ S = st.session_state
 # =============================================================== konten
 COPYRIGHT_HOLDER = "Mukhamad Sofyan - Rizqullah Zuhayr Alfito Khan - Luqmanul Hakim / Universitas Muhammadiyah Malang"
 COPYRIGHT_NOTE = "Alat bantu penelitian; bukan pengganti penilaian ahli tanaman."
-TEAM = [("Mukhamad Sofyan", "MS"), ("Rizqullah Zuhayr Alfito Khan", "RZ"), ("Luqmanul Hakim", "LH")]
+TEAM = [
+    ("Mukhamad Sofyan", "MS", "202310370311135"),
+    ("Rizqullah Zuhayr Alfito Khan", "RZ", "202310370311124"),
+    ("Luqmanul Hakim", "LH", "202310370311141"),
+]
 PAGES = [("beranda", "Beranda"), ("tentang", "Tentang"), ("penyakit", "Penyakit"), ("riset", "Riset"), ("kontak", "Kontak")]
 FOOT_PAGES = PAGES[:1] + [("uji", "Deteksi Daun")] + PAGES[1:]
 LABELS = {
@@ -1299,7 +1303,9 @@ def page_test() -> None:
 # ================================================================ HALAMAN: TENTANG
 def team_grid() -> None:
     st.markdown('<div class="grid3">' + "".join(
-        f'<div class="member"><div class="av">{ini}</div><b>{esc(nm)}</b><span>Universitas Muhammadiyah Malang</span></div>' for nm, ini in TEAM) + '</div>', unsafe_allow_html=True)
+        f'<div class="member"><div class="av">{ini}</div><b>{esc(nm)}</b>'
+        f'<span>NIM {esc(nim)}<br>Universitas Muhammadiyah Malang</span></div>'
+        for nm, ini, nim in TEAM) + '</div>', unsafe_allow_html=True)
 
 
 def page_about() -> None:
