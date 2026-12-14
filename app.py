@@ -392,6 +392,47 @@ div.stFormSubmitButton > button p{ color:#fff !important; }
   .grid4 .cls{ padding:10px; } .grid4 .cls b{ font-size:.95rem; } .grid4 .cls span{ font-size:.82rem; line-height:1.5; display:block; }
   .card:has(.rt){ padding:10px; } .rt{ font-size:.78rem; } .rt th, .rt td{ padding:.45rem .3rem; } .tg{ white-space:normal; display:inline-block; font-size:.68rem; padding:.15rem .45rem; text-align:center; }
 }
+/* ===== gulir ke atas saat pindah halaman */
+[data-testid="stLayoutWrapper"]:has(> .st-key-scrolltop), .st-key-scrolltop{ position:absolute; height:0; overflow:hidden; }
+[data-testid="stMain"]{ overflow-anchor:none; }
+/* ===== animasi */
+[data-testid="stLayoutWrapper"]:has(> .st-key-animjs), .st-key-animjs{ position:absolute; height:0; overflow:hidden; }
+@keyframes muncul{ from{ opacity:0; translate:0 60px; scale:.9; } to{ opacity:1; translate:0 0; scale:1; } }
+@keyframes dari-kiri{ from{ opacity:0; translate:-70px 0; } to{ opacity:1; translate:0 0; } }
+@keyframes dari-kanan{ from{ opacity:0; translate:70px 0; } to{ opacity:1; translate:0 0; } }
+@keyframes melayang{ 0%,100%{ translate:0 0; } 50%{ translate:0 -14px; } }
+@keyframes goyang{ 0%,100%{ rotate:-5deg; } 50%{ rotate:5deg; } }
+@keyframes denyut{ 0%{ box-shadow:0 0 0 0 rgba(242,201,76,.75); } 70%,100%{ box-shadow:0 0 0 14px rgba(242,201,76,0); } }
+@keyframes gradasi{ 0%,100%{ background-position:0% 50%; } 50%{ background-position:100% 50%; } }
+@keyframes daun-jatuh{ 0%{ translate:0 -40px; rotate:0deg; opacity:0; } 15%,80%{ opacity:.22; } 100%{ translate:-70px 260px; rotate:300deg; opacity:0; } }
+@keyframes tumbuh{ from{ width:0; } }
+@media (prefers-reduced-motion:no-preference){
+  /* muncul saat di-scroll (diatur oleh skrip) */
+  [data-muncul="0"]{ opacity:0; }
+  [data-muncul="1"]{ animation:muncul .8s cubic-bezier(.2,.8,.3,1.2) var(--tunda,0s) backwards; }
+  [data-muncul="1"].tipc:nth-child(odd), [data-muncul="1"].t{ animation-name:dari-kiri; }
+  [data-muncul="1"].tipc:nth-child(even), [data-muncul="1"].note{ animation-name:dari-kanan; }
+  [data-muncul="1"] .bar .fill, [data-muncul="1"] .meter .bar i{ animation:tumbuh 1.2s ease-out .2s backwards; }
+  /* gerak terus-menerus */
+  .scope{ animation:melayang 5s ease-in-out infinite; }
+  .ico svg{ animation:melayang 3s ease-in-out infinite; }
+  .pic img{ animation:goyang 6s ease-in-out infinite; }
+  .logo-w svg{ animation:goyang 4s ease-in-out infinite; }
+  .flow .f .num, .member .av, .st-key-cta_start button, .st-key-cta_bottom button{ animation:denyut 2.2s infinite; }
+  .st-key-hero, .band.green, .pagehead, .st-key-ctaband, .st-key-footer{
+    background-image:linear-gradient(120deg,#0A4F27,#16A052,#0B5E2E,#13934A) !important; background-size:300% 300% !important;
+    animation:gradasi 12s ease infinite; position:relative; overflow:hidden; }
+  /* daun berjatuhan di bagian hijau */
+  .st-key-hero::before, .st-key-hero::after, .band.green::before, .band.green::after, .pagehead::before, .pagehead::after,
+  .st-key-ctaband::before, .st-key-footer::before{ content:""; position:absolute; top:0; left:8%; width:30px; height:30px; pointer-events:none;
+    background:#fff; border-radius:0 100% 0 100%; opacity:0; animation:daun-jatuh 9s linear infinite; }
+  .st-key-hero::after, .band.green::after, .pagehead::after{ left:88%; width:22px; height:22px; animation-duration:12s; animation-delay:3s; }
+  /* reaksi saat disentuh kursor */
+  div.stButton > button, div.stDownloadButton > button{ transition:scale .2s, background-color .2s; }
+  div.stButton > button:hover, div.stDownloadButton > button:hover{ scale:1.05; }
+  .flow .f, .tipc, .member, .kpi{ transition:transform .25s; }
+  .flow .f:hover, .tipc:hover, .member:hover, .kpi:hover{ transform:translateY(-8px); }
+}
 </style>
 """
 st.markdown(CSS, unsafe_allow_html=True)
@@ -544,6 +585,73 @@ def softmax(v: np.ndarray) -> np.ndarray:
 
 def go(page: str) -> None:
     S["page"] = page
+    S["scroll_top"] = True
+    S["nav_count"] = S.get("nav_count", 0) + 1
+
+
+def scroll_to_top() -> None:
+    """Gulir ke atas sekali setelah pindah halaman."""
+    with st.container(key="scrolltop"):
+        if not S.pop("scroll_top", False):
+            return
+        js = """<script>
+        /* pindah ke-__N__ */
+        (() => {
+          const d = document.querySelector('[data-testid="stApp"]') ? document : window.parent.document;
+          const up = () => {
+            d.querySelectorAll('[data-testid="stMain"], [data-testid="stAppViewContainer"], section.main')
+             .forEach(el => el.scrollTo({top: 0, behavior: "instant"}));
+            d.documentElement.scrollTop = 0;
+          };
+          up();
+          setTimeout(up, 100);
+          setTimeout(up, 300);
+        })();
+        </script>""".replace("__N__", str(S.get("nav_count", 0)))
+
+        if "unsafe_allow_javascript" in inspect.signature(st.html).parameters:
+            st.html(js, unsafe_allow_javascript=True)
+        else:  # Streamlit versi lama
+            import streamlit.components.v1 as components
+            components.html(js, height=0)
+
+
+def hidupkan() -> None:
+    """Animasikan setiap bagian ketika masuk layar (berulang saat di-scroll lagi)."""
+    js = """<script>
+    (() => {
+      const d = document.querySelector('[data-testid="stApp"]') ? document : window.parent.document;
+      const w = d.defaultView;
+      if (w.__tehAnim) return;
+      const target = '.sec, .feat, .cls, .flow .f, .tipc, .tiplist .t, .member, .kpi, .viz, .card, .note, .hero-t, .fcol, .fbottom,'
+        + '.pagehead > *, .st-key-ctaband h3, .st-key-ctaband p, .st-key-footer .stButton, [data-testid="stForm"], [data-testid="stExpander"]';
+      const tampil = new w.IntersectionObserver(list => list.forEach(e => {
+        if (e.intersectionRatio >= 0.1) e.target.dataset.muncul = "1";
+      }), {threshold: [0.1]});
+      /* diulang hanya setelah benar-benar jauh dari layar, agar tidak berkedip di tepi */
+      const ulang = new w.IntersectionObserver(list => list.forEach(e => {
+        const r = e.boundingClientRect;  /* bagian yang hanya terpotong bingkai tidak diulang */
+        if (!e.isIntersecting && (r.top > w.innerHeight + 100 || r.bottom < -100)) e.target.dataset.muncul = "0";
+      }), {rootMargin: "120px"});
+      const pasang = () => d.querySelectorAll(target).forEach(el => {
+        if (el.dataset.muncul !== undefined) return;
+        const urut = Array.prototype.indexOf.call(el.parentElement.children, el);
+        el.style.setProperty("--tunda", (urut % 4) * 0.12 + "s");
+        el.dataset.muncul = "0";
+        tampil.observe(el);
+        ulang.observe(el);
+      });
+      w.__tehAnim = new w.MutationObserver(pasang);
+      w.__tehAnim.observe(d.body, {childList: true, subtree: true});
+      pasang();
+    })();
+    </script>"""
+    with st.container(key="animjs"):
+        if "unsafe_allow_javascript" in inspect.signature(st.html).parameters:
+            st.html(js, unsafe_allow_javascript=True)
+        else:  # Streamlit versi lama
+            import streamlit.components.v1 as components
+            components.html(js, height=0)
 
 
 # ======================================================= model & analisis
@@ -969,6 +1077,9 @@ with st.container(key="navbar"):
         with st.container(key="navcta"):
             st.button("Deteksi Daun", key="navbtn_uji", on_click=go, args=("uji",), **FULL)
 
+scroll_to_top()
+hidupkan()
+
 
 # ================================================================ HALAMAN: BERANDA
 def head(pill: str, title: str, sub: str = "") -> str:
@@ -1318,8 +1429,6 @@ def page_about() -> None:
                 '</div>', unsafe_allow_html=True)
     sec_head("Teknis", "Model yang digunakan")
     model_info()
-    sec_head("Tim", "Pengembang")
-    team_grid()
 
 
 def page_research() -> None:
